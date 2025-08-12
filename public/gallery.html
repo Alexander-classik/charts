@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Комитеты и управления</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #6c757d;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .user-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .user-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            margin: 0 auto 20px;
+            font-weight: bold;
+        }
+
+        .user-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #343a40;
+        }
+
+        .user-joined {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        .view-profile-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .view-profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: #6c757d;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #343a40;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #6c757d;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #dc3545;
+        }
+
+        .project-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .project-item {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .project-item:hover {
+            border-color: #667eea;
+            background: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .project-item-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #343a40;
+        }
+
+        .project-item-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+
+            .title {
+                font-size: 2rem;
+            }
+
+            .users-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">💼 Комитеты и управления</h1>
+            
+            <div class="nav-buttons">
+                <a href="/constructor" class="btn btn-success">🧩 Конструктор</a>
+                <a href="/login" class="btn btn-primary">🔐 Войти</a>
+                <button onclick="window.history.back()" class="btn btn-secondary">← Назад</button>
+            </div>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <div>Загрузка комитетов и управлений...</div>
+        </div>
+
+        <div id="users-container" class="users-grid">
+            <!-- Пользователи загружаются здесь -->
+        </div>
+
+        <div id="empty-state" class="empty-state" style="display: none;">
+            <h3>💼 Пока нет зарегистрированных комитетов и управлений</h3>
+        </div>
+    </div>
+
+    <script>
+        // Загрузка всех пользователей
+        async function loadUsers() {
+            try {
+                console.log('💼 Начинаем загрузку комитетов и управлений...');
+                
+                const response = await fetch('/api/public-projects');
+                
+                if (!response.ok) {
+                    throw new Error(`Ошибка: ${response.status}`);
+                }
+                
+                const projects = await response.json();
+                console.log('📊 Получено страниц:', projects.length);
+                
+                if (!Array.isArray(projects) || projects.length === 0) {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('empty-state').style.display = 'block';
+                    return;
+                }
+                
+                // Создаем пользователей из проектов
+                const usersMap = new Map();
+                
+                projects.forEach((project) => {
+                    const username = project.username;
+                    
+                    if (!username) {
+                        return;
+                    }
+                    
+                    if (!usersMap.has(username)) {
+                        usersMap.set(username, {
+                            id: username,
+                            username: username,
+                            public_projects: 0,
+                            projects: []
+                        });
+                    }
+                    
+                    const user = usersMap.get(username);
+                    user.public_projects++;
+                    user.projects.push(project);
+                });
+                
+                const users = Array.from(usersMap.values());
+                
+                if (users.length === 0) {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('empty-state').style.display = 'block';
+                    return;
+                }
+                
+                displayUsers(users);
+                document.getElementById('loading').style.display = 'none';
+                console.log('✅ Комитеты и управление отображены!');
+                
+            } catch (error) {
+                console.error('❌ Ошибка загрузки:', error);
+                document.getElementById('loading').innerHTML = `
+                    <div style="color: #dc3545; text-align: center;">
+                        ❌ Ошибка загрузки данных<br>
+                        <small>${error.message}</small><br><br>
+                        <button onclick="loadUsers()" class="btn btn-primary">🔄 Попробовать снова</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Отображение списка пользователей
+        function displayUsers(users) {
+            const container = document.getElementById('users-container');
+            container.innerHTML = '';
+            
+            users.forEach((user) => {
+                const userCard = document.createElement('div');
+                userCard.className = 'user-card';
+                
+                const userInitial = user.username.charAt(0).toUpperCase();
+                
+                userCard.innerHTML = `
+                    <div class="user-name">${user.username}</div>
+                    <button onclick="viewUserProjects('${user.username}', '${user.id}')" class="view-profile-btn">
+                        📊 Просмотреть страницы (${user.public_projects})
+                    </button>
+                `;
+                
+                container.appendChild(userCard);
+            });
+        }
+
+        // Просмотр проектов пользователя
+        async function viewUserProjects(username, userId) {
+            try {
+                const response = await fetch('/api/public-projects');
+                const projects = await response.json();
+                const userProjects = projects.filter(p => p.username === username);
+                
+                if (userProjects.length === 0) {
+                    alert(`У пользователя ${username} нет публичных страниц`);
+                    return;
+                }
+                
+                showProjectsModal(username, userProjects);
+                
+            } catch (error) {
+                console.error('❌ Ошибка:', error);
+                alert('Ошибка загрузки проектов: ' + error.message);
+            }
+        }
+
+        function showProjectsModal(username, projects) {
+            let modal = document.getElementById('projects-modal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'projects-modal';
+                modal.className = 'modal';
+                document.body.appendChild(modal);
+            }
+            
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title">📊 Страницы пользователя ${username}</h2>
+                        <span class="close" onclick="closeProjectsModal()">&times;</span>
+                    </div>
+                    <div class="project-list">
+                        ${projects.map(project => {
+                            let chartsCount = 0;
+                            if (project.chart_data) {
+                                try {
+                                    const chartData = typeof project.chart_data === 'string' 
+                                        ? JSON.parse(project.chart_data) 
+                                        : project.chart_data;
+                                    if (chartData && chartData.charts) {
+                                        chartsCount = Object.keys(chartData.charts).length;
+                                    }
+                                } catch (e) {}
+                            }
+                            
+                            return `
+                                <div class="project-item" onclick="window.open('/view/${project.id}', '_blank')">
+                                    <div class="project-item-title">${project.title}</div>
+                                    <div class="project-item-meta">
+                                        <span>📊 ${chartsCount} диаграмм</span>
+                                        <span>📅 ${new Date(project.created_at).toLocaleDateString('ru-RU')}</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+            
+            modal.onclick = function(event) {
+                if (event.target === modal) {
+                    closeProjectsModal();
+                }
+            };
+        }
+
+        function closeProjectsModal() {
+            const modal = document.getElementById('projects-modal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUsers();
+        });
+    </script>
+</body>
+</html>

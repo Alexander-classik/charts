@@ -1,0 +1,4570 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конструктор диаграмм</title>
+    <script src="https://www.gstatic.com/charts/loader.js"></script>
+    <style>
+        /* БАЗОВЫЕ СТИЛИ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        /* СТИЛИ ДЛЯ АВТОРИЗАЦИИ */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f0f8ff 100%);
+            border-radius: 10px;
+            border: 2px solid #90caf9;
+        }
+
+        .user-info .username {
+            font-weight: 600;
+            color: #1565c0;
+            font-size: 1.1rem;
+        }
+
+        .user-nav {
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #e0a806 100%);
+            color: #212529;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* СТИЛИ ДЛЯ ПРОЕКТОВ */
+        .projects-section {
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .projects-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #343a40;
+            margin: 0;
+        }
+
+        /* СТИЛИ ДЛЯ ФИЛЬТРА ПРОЕКТОВ */
+        .projects-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #495057;
+            white-space: nowrap;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            background: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #495057;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 140px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        .filter-select:hover {
+            border-color: #007bff;
+            background: #f8f9fa;
+        }
+
+        .projects-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .project-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 18px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .project-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* СТИЛИ ДЛЯ СКРЫТЫХ ПРОЕКТОВ */
+        .project-card.hidden-project {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .project-card.hidden-project.show-hidden {
+            display: block;
+            animation: slideInProject 0.4s ease forwards;
+        }
+
+        @keyframes slideInProject {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .project-card.hidden-project.hide-project {
+            animation: slideOutProject 0.3s ease forwards;
+        }
+
+        @keyframes slideOutProject {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+        }
+
+        /* СТИЛИ ДЛЯ АНИМАЦИИ ФИЛЬТРАЦИИ */
+        .project-card.filter-out {
+            animation: filterOut 0.3s ease forwards;
+        }
+
+        .project-card.filter-in {
+            animation: filterIn 0.4s ease forwards;
+        }
+
+        @keyframes filterOut {
+            from {
+                opacity: 1;
+                transform: scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+        }
+
+        @keyframes filterIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* КНОПКА ПОКАЗАТЬ/СКРЫТЬ ПРОЕКТЫ */
+        .toggle-projects-btn {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: none; /* Скрыта по умолчанию */
+        }
+
+        .toggle-projects-btn.show {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle-projects-btn:hover {
+            background: linear-gradient(135deg, #138496 0%, #0c6674 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(23, 162, 184, 0.3);
+        }
+
+        .project-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #343a40;
+            font-size: 1.1rem;
+        }
+
+        .project-description {
+            color: #6c757d;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .project-meta {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .project-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .project-status.public {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .project-status.private {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .project-actions .btn {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+        }
+
+        .toggle-status-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toggle-status-btn.public {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .toggle-status-btn.private {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+
+        .toggle-status-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .save-project-section {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.1);
+        }
+
+        .save-form {
+            display: grid;
+            grid-template-columns: 2fr 2fr auto auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .save-form .form-group {
+            margin-bottom: 0;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 0;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 15px 25px;
+            border-radius: 12px;
+            border: 2px solid #dee2e6;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* СТИЛИ ВЫБОРА ТИПА ДИАГРАММЫ */
+        .chart-selector {
+            margin-bottom: 40px;
+        }
+
+        .chart-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-type-option {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: 3px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-type-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .chart-type-option:hover::before {
+            left: 100%;
+        }
+
+        .chart-type-option:hover {
+            border-color: #007bff;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.2);
+        }
+
+        .chart-type-option.selected {
+            border-color: #007bff;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f0f8ff 100%);
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.3);
+        }
+
+        .chart-type-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .chart-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .chart-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 5px;
+        }
+
+        .chart-description {
+            font-size: 0.9rem;
+            color: #6c757d;
+            line-height: 1.4;
+        }
+
+        /* СТИЛИ ФОРМ */
+        .form-container {
+            display: none;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            animation: slideIn 0.5s ease;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        .form-container.editing {
+            border-color: #28a745;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 20px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        /* СТИЛИ ДАННЫХ */
+        .data-container {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            background: #ffffff;
+            margin: 20px 0;
+        }
+
+        .data-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .data-title {
+            font-weight: 600;
+            color: #495057;
+            font-size: 1.1rem;
+        }
+
+        .add-data-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .add-data-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+        }
+
+        .data-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 60px 40px;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .data-row:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .data-row input {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .data-row input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+
+        .remove-row-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .remove-row-btn:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+
+        /* СТИЛИ ДЛЯ ГРУПП ПОЛЕЙ ВВОДА ЗНАЧЕНИЙ С ЗАГОЛОВКАМИ */
+        .value-input-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 8px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .value-input-group:hover {
+            background: #e9ecef;
+            border-color: #007bff;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.1);
+        }
+
+        /* СТИЛИ ДЛЯ ЗАГОЛОВКОВ КАТЕГОРИЙ */
+        .category-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 4px;
+            text-align: center;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ОБНОВЛЕННЫЕ СТИЛИ ДЛЯ КОНТЕЙНЕРА ЗНАЧЕНИЙ СЕРИЙ */
+        .series-values-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+            margin: 10px 0;
+            padding: 10px;
+            background: #ffffff;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        /* СТИЛИ ДЛЯ УЛУЧШЕННОЙ ЧИТАЕМОСТИ */
+        .value-input-group .series-value-input {
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 6px 8px;
+            font-size: 12px;
+            text-align: center;
+            background: white;
+            transition: all 0.2s ease;
+        }
+
+        .value-input-group .series-value-input:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+            outline: none;
+        }
+
+        /* АНИМАЦИЯ ПРИ ДОБАВЛЕНИИ НОВЫХ ПОЛЕЙ */
+        .value-input-group {
+            animation: fadeInScale 0.3s ease;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* СТИЛИ МНОГОСЕРИЙНЫХ ДИАГРАММ */
+        .multi-series-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .categories-section, .series-section {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            background: #ffffff;
+        }
+
+        .series-row {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            transition: all 0.3s ease;
+        }
+
+        .series-row:hover {
+            border-color: #007bff;
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.1);
+        }
+
+        .series-header {
+            display: grid;
+            grid-template-columns: 2fr 60px 40px;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .series-name-input, .series-color-input {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .series-name-input:focus, .series-color-input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+
+        .category-data-row {
+            display: grid;
+            grid-template-columns: 1fr 40px;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .category-input {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .category-input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+
+        .series-info {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f0f8ff 100%);
+            border: 2px solid #90caf9;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #1565c0;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        /* СТИЛИ НАСТРОЕК ЦВЕТОВ */
+        .color-toggle-btn {
+            background: linear-gradient(135deg, #6f42c1 0%, #e83e8c 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(111, 66, 193, 0.3);
+        }
+
+        .color-toggle-btn.active {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .color-options {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .color-options.show {
+            max-height: 500px;
+            border: 2px solid #dee2e6;
+            padding: 20px;
+        }
+
+        .color-mode-section {
+            margin-bottom: 20px;
+        }
+
+        .color-mode-options {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .color-mode-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: white;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .color-mode-option:hover {
+            border-color: #007bff;
+            background: #f0f8ff;
+        }
+
+        .color-mode-option input[type="radio"]:checked + label {
+            background: #e3f2fd;
+            border-color: #007bff;
+        }
+
+        .single-color-section, .individual-colors-section {
+            display: none;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        .single-color-section.active, .individual-colors-section.active {
+            display: block;
+        }
+
+        /* СТИЛИ КНОПОК */
+        .submit-btn {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.3);
+        }
+
+        .submit-btn.editing {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .cancel-edit-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .cancel-edit-btn.show {
+            display: block;
+        }
+
+        .cancel-edit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        /* СТИЛИ ИНДИКАТОРА РЕДАКТИРОВАНИЯ */
+        .editing-indicator {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+            border: 2px solid #20c997;
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+        }
+
+        .editing-indicator.show {
+            display: block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2); }
+            50% { box-shadow: 0 8px 20px rgba(40, 167, 69, 0.4); }
+            100% { box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2); }
+        }
+
+        .editing-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .editing-chart-title {
+            font-style: italic;
+            font-weight: normal;
+        }
+
+        /* СТИЛИ ДИАГРАММ */
+        .charts-section {
+            margin-top: 40px;
+        }
+
+        .charts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .charts-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #343a40;
+        }
+
+        .charts-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .load-btn {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #ffc107 0%, #e0a806 100%);
+            color: #212529;
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .chart-wrapper {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .chart-wrapper:hover {
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .chart-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-bottom: 2px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #495057;
+            margin: 0;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chart-controls .control-btn {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .edit-btn {
+            background: linear-gradient(135deg, #6f42c1 0%, #e83e8c 100%);
+            color: white;
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+        }
+
+        .export-chart-btn {
+            background: linear-gradient(135deg, #fd7e14 0%, #e55a00 100%);
+            color: white;
+        }
+
+        .export-html-btn {
+            background: linear-gradient(135deg, #20c997 0%, #17a2b8 100%);
+            color: white;
+        }
+
+        .chart-content {
+            padding: 20px;
+        }
+
+        /* СТИЛИ ИНТЕРАКТИВНОЙ ЛЕГЕНДЫ */
+        .interactive-legend {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #dee2e6;
+        }
+
+        .legend-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+            user-select: none;
+        }
+
+        .legend-item:hover {
+            border-color: #007bff;
+            box-shadow: 0 2px 6px rgba(0, 123, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .legend-item.active {
+            border-color: #007bff;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f0f8ff 100%);
+            box-shadow: 0 3px 8px rgba(0, 123, 255, 0.3);
+        }
+
+        .legend-item.faded {
+            opacity: 0.4;
+            background: #f8f9fa;
+            border-color: #e9ecef;
+        }
+
+        .legend-color-box {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .legend-label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .legend-reset {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .legend-reset-btn {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .legend-reset-btn.show {
+            display: inline-block;
+        }
+
+        .legend-reset-btn:hover {
+            background: linear-gradient(135deg, #5a6268 0%, #343a40 100%);
+            transform: translateY(-1px);
+        }
+
+        /* СТИЛИ ЛИНЕЙНЫХ ДИАГРАММ */
+        .line-options {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f0f8ff 100%);
+            border: 2px solid #90caf9;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .line-options.show {
+            display: block;
+        }
+
+        .line-options-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1565c0;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .line-options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        /* МОДАЛЬНОЕ ОКНО */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #343a40;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        /* Кнопка "подняться наверх" */
+        .scroll-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(50px) rotate(15deg);
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .scroll-to-top::before {
+            content: '🚀';
+            animation: rocketBounce 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        }
+
+        .scroll-to-top::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 20px;
+            background: linear-gradient(to top, transparent, #ffa502);
+            border-radius: 3px;
+            opacity: 0;
+            animation: rocketFire 0.3s ease-in-out infinite alternate;
+        }
+
+        .scroll-to-top:hover {
+            background: linear-gradient(135deg, #ee5a24, #ff6b6b);
+            transform: translateY(-15px) rotate(-5deg) scale(1.1);
+            box-shadow: 
+                0 20px 40px rgba(255, 107, 107, 0.6),
+                0 0 0 5px rgba(255, 107, 107, 0.2);
+        }
+
+        .scroll-to-top:hover::after {
+            opacity: 1;
+            height: 30px;
+        }
+
+        .scroll-to-top.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) rotate(0deg);
+        }
+
+        .scroll-to-top.pulse {
+            animation: rocketPulse 1s infinite;
+        }
+
+        @keyframes rocketBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+
+        @keyframes rocketFire {
+            0% { opacity: 0.6; height: 15px; }
+            100% { opacity: 1; height: 25px; }
+        }
+
+        @keyframes rocketPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* УВЕДОМЛЕНИЯ */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            font-weight: 500;
+            max-width: 400px;
+            word-wrap: break-word;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.warning {
+            background: linear-gradient(135deg, #ffc107 0%, #e0a806 100%);
+            color: #212529;
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+        /* АДАПТИВНОСТЬ */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+
+            .main-title {
+                font-size: 2rem;
+            }
+
+            .stats {
+                gap: 15px;
+            }
+
+            .chart-types {
+                grid-template-columns: 1fr;
+            }
+
+            .multi-series-container {
+                grid-template-columns: 1fr;
+            }
+
+            .data-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .series-header {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .charts-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .charts-controls {
+                justify-content: center;
+            }
+
+            .chart-header {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+
+            .legend-items {
+                flex-direction: column;
+            }
+
+            .legend-item {
+                justify-content: center;
+            }
+
+            .series-values-container {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+
+            .value-input-group {
+                margin-bottom: 6px;
+                padding: 6px;
+            }
+
+            .category-label {
+                font-size: 10px;
+                padding: 1px 4px;
+            }
+
+            .save-form {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .user-nav {
+                margin-left: 0;
+                margin-top: 10px;
+                flex-direction: column;
+            }
+
+            .projects-list {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .project-actions {
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .projects-controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .filter-group {
+                justify-content: center;
+            }
+        }
+
+        /* СКРЫТЫЙ INPUT ДЛЯ ЗАГРУЗКИ ФАЙЛОВ */
+        #load-project-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Заголовок -->
+        <div class="header">
+            <h1 class="main-title">🧩 Конструктор диаграмм</h1>
+        </div>
+        <!-- Информация о пользователе -->
+        <div class="user-info">
+            <span>👤 Пользователь:</span>
+            <span class="username" id="current-username">Загрузка...</span>
+            <div class="user-nav">
+                <!-- Кнопки будут добавлены динамически -->
+                <button onclick="logout()" class="btn btn-danger">🚪 Выйти</button>
+            </div>
+        </div>
+
+    
+        <!-- Сохранение проекта -->
+        <div class="save-project-section">
+            <h3 class="section-title" style="margin-bottom: 15px; color: #155724;">💾 Сохранить страницу</h3>
+            <div class="save-form">
+                <div class="form-group">
+                    <label class="form-label">Название страниы:</label>
+                    <input type="text" id="project-title" class="form-input" placeholder="Мои диаграммы">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Описание:</label>
+                    <input type="text" id="project-description" class="form-input" placeholder="Описание страницы">
+                </div>
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" id="project-public">
+                    <label for="project-public" class="form-label" style="margin-bottom: 0;">Публичный доступ</label>
+                </div>
+                <button onclick="saveCurrentProject()" class="btn btn-success">💾 Сохранить</button>
+            </div>
+        </div>
+
+        <!-- Мои проекты -->
+        <div class="projects-section">
+            <div class="projects-header">
+                <h3 class="section-title">📁 Мои страницы</h3>
+                <div class="projects-controls">
+                    <div class="filter-group">
+                        <label class="filter-label">🔍 Фильтр:</label>
+                        <select id="projects-filter" class="filter-select" onchange="applyProjectsFilter()">
+                            <option value="all">Все страницы</option>
+                            <option value="public">Только публичные</option>
+                            <option value="private">Только приватные</option>
+                        </select>
+                    </div>
+                    <button id="toggle-projects-btn" onclick="toggleProjectsVisibility()" class="toggle-projects-btn">
+                        <span id="toggle-projects-icon">📂</span>
+                        <span id="toggle-projects-text">Показать все</span>
+                    </button>
+                    <button onclick="loadUserProjects()" class="btn btn-primary">🔄 Обновить</button>
+                </div>
+            </div>
+            <div id="projects-list" class="projects-list">
+                <div style="text-align: center; color: #666; padding: 20px;">
+                    Загрузка страниц...
+                </div>
+            </div>
+        </div>
+
+        <!-- ВЫБОР ТИПА ДИАГРАММЫ -->
+        <div class="chart-selector" id="chart-selector">
+            <h2 class="section-title">🎯 Выберите тип диаграммы</h2>
+            <div class="chart-types">
+                <label class="chart-type-option">
+                    <input type="radio" name="chartType" value="column">
+                    <span class="chart-icon">📊</span>
+                    <div class="chart-name">Столбчатая</div>
+                    <div class="chart-description">Сравнение значений по категориям</div>
+                </label>
+
+                <label class="chart-type-option">
+                    <input type="radio" name="chartType" value="multi-column">
+                    <span class="chart-icon">🏛️</span>
+                    <div class="chart-name">Многосерийная столбчатая</div>
+                    <div class="chart-description">Сравнение нескольких серий данных</div>
+                </label>
+
+                <label class="chart-type-option">
+                    <input type="radio" name="chartType" value="bar">
+                    <span class="chart-icon">📋</span>
+                    <div class="chart-name">Горизонтальная</div>
+                    <div class="chart-description">Столбцы расположены горизонтально</div>
+                </label>
+
+                <label class="chart-type-option">
+                    <input type="radio" name="chartType" value="pie">
+                    <span class="chart-icon">🥧</span>
+                    <div class="chart-name">Круговая</div>
+                    <div class="chart-description">Доли от общего значения</div>
+                </label>
+
+                <label class="chart-type-option">
+                    <input type="radio" name="chartType" value="line">
+                    <span class="chart-icon">📉</span>
+                    <div class="chart-name">Линейная</div>
+                    <div class="chart-description">Изменения значений во времени</div>
+                </label>
+            </div>
+        </div>
+
+        <!-- ФОРМА СТОЛБЧАТОЙ ДИАГРАММЫ -->
+        <div id="column-form" class="form-container">
+            <div id="column-editing-indicator" class="editing-indicator">
+                <div class="editing-title">✏️ Режим редактирования столбчатой диаграммы</div>
+                <div>Редактируется: "<span class="editing-chart-title"></span>"</div>
+            </div>
+            
+            <h3 class="form-title">📊 Создание столбчатой диаграммы</h3>
+            
+            <div class="form-group">
+                <label class="form-label">Название диаграммы:</label>
+                <input type="text" id="column-title" class="form-input" placeholder="Введите название диаграммы">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Название оси X:</label>
+                <input type="text" id="column-haxis" class="form-input" placeholder="Категории">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Название оси Y:</label>
+                <input type="text" id="column-vaxis" class="form-input" placeholder="Значения">
+            </div>
+
+            <div class="data-container">
+                <div class="data-header">
+                    <div class="data-title">📝 Данные диаграммы</div>
+                    <button type="button" class="add-data-btn" onclick="addDataRow('column-data-container', 'column')">➕ Добавить элемент</button>
+                </div>
+                <div id="column-data-container">
+                    <div class="data-row">
+                        <input type="text" value="Продукт A" placeholder="Название элемента">
+                        <input type="number" value="30" step="0.01" placeholder="Значение">
+                        <input type="color" value="#4285F4" class="individual-color">
+                        <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+                    </div>
+                    <div class="data-row">
+                        <input type="text" value="Продукт B" placeholder="Название элемента">
+                        <input type="number" value="45" step="0.01" placeholder="Значение">
+                        <input type="color" value="#34A853" class="individual-color">
+                        <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+                    </div>
+                    <div class="data-row">
+                        <input type="text" value="Продукт C" placeholder="Название элемента">
+                        <input type="number" value="25" step="0.01" placeholder="Значение">
+                        <input type="color" value="#FBBC04" class="individual-color">
+                        <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="color-toggle-btn" onclick="toggleColorSettings('column')">
+                <span id="column-toggle-icon">🎨</span>
+                <span id="column-toggle-text">Настроить цвета</span>
+            </button>
+
+            <div id="column-color-options" class="color-options">
+                <div class="color-mode-section">
+                    <h4 style="margin-bottom: 15px; color: #495057;">Режим цветов:</h4>
+                    <div class="color-mode-options">
+                        <div class="color-mode-option">
+                            <input type="radio" id="column-color-single" name="column-color-mode" value="single">
+                            <label for="column-color-single">🎯 Единый цвет</label>
+                        </div>
+                        <div class="color-mode-option">
+                            <input type="radio" id="column-color-individual" name="column-color-mode" value="individual" checked>
+                            <label for="column-color-individual">🌈 Индивидуальные цвета</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="column-single-color" class="single-color-section">
+                    <div class="form-group">
+                        <label class="form-label">Основной цвет:</label>
+                        <input type="color" id="column-main-color" value="#4285F4" class="form-input">
+                    </div>
+                </div>
+
+                <div id="column-individual-colors" class="individual-colors-section active">
+                    <p style="color: #6c757d; font-size: 0.9rem; margin-bottom: 10px;">
+                        💡 Используйте цветные кружки справа от каждого элемента данных для настройки индивидуальных цветов.
+                    </p>
+                </div>
+            </div>
+
+            <button type="button" id="column-submit-btn" class="submit-btn" onclick="submitChart('column')">🚀 Создать столбчатую диаграмму</button>
+            <button type="button" id="column-cancel-btn" class="cancel-edit-btn" onclick="cancelEdit()">❌ Отменить редактирование</button>
+        </div>
+
+        <!-- ФОРМА МНОГОСЕРИЙНОЙ СТОЛБЧАТОЙ ДИАГРАММЫ -->
+        <div id="multi-column-form" class="form-container">
+            <div id="multi-column-editing-indicator" class="editing-indicator">
+                <div class="editing-title">✏️ Режим редактирования многосерийной диаграммы</div>
+                <div>Редактируется: "<span class="editing-chart-title"></span>"</div>
+            </div>
+            
+            <h3 class="form-title">🏛️ Создание многосерийной столбчатой диаграммы</h3>
+            
+            <div class="form-group">
+                <label class="form-label">Название диаграммы:</label>
+                <input type="text" id="multi-column-title" class="form-input" placeholder="Введите название диаграммы">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Название оси X:</label>
+                <input type="text" id="multi-column-haxis" class="form-input" placeholder="Категории">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Название оси Y:</label>
+                <input type="text" id="multi-column-vaxis" class="form-input" placeholder="Значения">
+            </div>
+
+            <div id="multi-column-series-info" class="series-info">
+                📊 Настройте категории и серии для создания многосерийной диаграммы с заголовками полей
+            </div>
+
+            <div class="multi-series-container">
+                <div class="categories-section">
+                    <div class="data-header">
+                        <div class="data-title">🏷️ Категории (ось X)</div>
+                        <button type="button" class="add-data-btn" onclick="addMultiSeriesCategory('multi-column')">➕ Добавить категорию</button>
+                    </div>
+                    <div id="multi-column-categories-container">
+                        <div class="category-data-row">
+                            <input type="text" class="category-input" value="Январь" placeholder="Название категории">
+                            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesCategory(this, 'multi-column')">🗑️</button>
+                        </div>
+                        <div class="category-data-row">
+                            <input type="text" class="category-input" value="Февраль" placeholder="Название категории">
+                            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesCategory(this, 'multi-column')">🗑️</button>
+                        </div>
+                        <div class="category-data-row">
+                            <input type="text" class="category-input" value="Март" placeholder="Название категории">
+                            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesCategory(this, 'multi-column')">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="series-section">
+                    <div class="data-header">
+                        <div class="data-title">📊 Серии данных</div>
+                        <button type="button" class="add-data-btn" onclick="addMultiSeriesRow('multi-column')">➕ Добавить серию</button>
+                    </div>
+                    <div id="multi-column-series-container">
+                        <div class="series-row">
+                            <input type="text" class="series-name-input" value="Продажи" placeholder="Название серии">
+                            <input type="color" class="series-color-input" value="#4285F4">
+                            <div class="series-values-container">
+                                <div class="value-input-group">
+                                    <div class="category-label">Январь</div>
+                                    <input type="number" class="series-value-input" value="30" step="0.01" placeholder="Значение">
+                                </div>
+                                <div class="value-input-group">
+                                    <div class="category-label">Февраль</div>
+                                    <input type="number" class="series-value-input" value="40" step="0.01" placeholder="Значение">
+                                </div>
+                                <div class="value-input-group">
+                                    <div class="category-label">Март</div>
+                                    <input type="number" class="series-value-input" value="35" step="0.01" placeholder="Значение">
+                                </div>
+                            </div>
+                            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesRow(this, 'multi-column')">🗑️</button>
+                        </div>
+                        <div class="series-row">
+                            <input type="text" class="series-name-input" value="Прибыль" placeholder="Название серии">
+                            <input type="color" class="series-color-input" value="#34A853">
+                            <div class="series-values-container">
+                                <div class="value-input-group">
+                                    <div class="category-label">Январь</div>
+                                    <input type="number" class="series-value-input" value="25" step="0.01" placeholder="Значение">
+                                </div>
+                                <div class="value-input-group">
+                                    <div class="category-label">Февраль</div>
+                                    <input type="number" class="series-value-input" value="35" step="0.01" placeholder="Значение">
+                                </div>
+                                <div class="value-input-group">
+                                    <div class="category-label">Март</div>
+                                    <input type="number" class="series-value-input" value="30" step="0.01" placeholder="Значение">
+                                </div>
+                            </div>
+                            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesRow(this, 'multi-column')">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="multi-column-submit-btn" class="submit-btn" onclick="submitChart('multi-column')">🚀 Создать многосерийную диаграмму</button>
+            <button type="button" id="multi-column-cancel-btn" class="cancel-edit-btn" onclick="cancelEdit()">❌ Отменить редактирование</button>
+        </div>
+
+        <!-- ФОРМА ГОРИЗОНТАЛЬНОЙ ДИАГРАММЫ -->
+        <div id="bar-form" class="form-container">
+            <div id="bar-editing-indicator" class="editing-indicator">
+                <div class="editing-title">✏️ Режим редактирования горизонтальной диаграммы</div>
+                <div>Редактируется: "<span class="editing-chart-title"></span>"</div>
+            </div>
+            
+            <h3 class="form-title">📋 Создание горизонтальной диаграммы</h3>
+            
+            <div class="form-group">
+                <label class="form-label">Название диаграммы:</label>
+                <input type="text" id="bar-title" class="form-input" placeholder="Введите название диаграммы">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Название оси X:</label>
+                <input type="text" id="bar-haxis" class="form-input" placeholder="Значения">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Название оси Y:</label>
+                <input type="text" id="bar-vaxis" class="form-input" placeholder="Категории">
+            </div>
+
+            <div class="data-container">
+                <div class="data-header">
+                    <div class="data-title">📝 Данные диаграммы</div>
+                    <button type="button" class="add-data-btn" onclick="addDataRow('bar-data-container', 'bar')">➕ Добавить элемент</button>
+                </div>
+                <div id="bar-data-container">
+                    <div class="data-row">
+                        <input type="text" value="Категория A" placeholder="Название элемента">
+                        <input type="number" value="30" step="0.01" placeholder="Значение">
+                        <input type="color" value="#FF6B6B" class="individual-color">
+                        <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+                    </div>
+                    <div class="data-row">
+                        <input type="text" value="Категория B" placeholder="Название элемента">
+                        <input type="number" value="45" step="0.01" placeholder="Значение">
+                        <input type="color" value="#4ECDC4" class="individual-color">
+                        <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+                    </div>
+                    <div class="data-row">
+                        <input type="text" value="Категория C" placeholder="Название элемента">
+                        <input type="number" value="35" step="0.01" placeholder="Значение">
+                        <input type="color" value="#45B7D1" class="individual-color">
+                        <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="color-toggle-btn" onclick="toggleColorSettings('bar')">
+                <span id="bar-toggle-icon">🎨</span>
+                <span id="bar-toggle-text">Настроить цвета</span>
+            </button>
+
+            <div id="bar-color-options" class="color-options">
+                <div class="color-mode-section">
+                    <h4 style="margin-bottom: 15px; color: #495057;">Режим цветов:</h4>
+                    <div class="color-mode-options">
+                        <div class="color-mode-option">
+                            <input type="radio" id="bar-color-single" name="bar-color-mode" value="single">
+                            <label for="bar-color-single">🎯 Единый цвет</label>
+                        </div>
+                        <div class="color-mode-option">
+                            <input type="radio" id="bar-color-individual" name="bar-color-mode" value="individual" checked>
+                            <label for="bar-color-individual">🌈 Индивидуальные цвета</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="bar-single-color" class="single-color-section">
+                    <div class="form-group">
+                        <label class="form-label">Основной цвет:</label>
+                        <input type="color" id="bar-main-color" value="#FF6B6B" class="form-input">
+                    </div>
+                </div>
+
+                <div id="bar-individual-colors" class="individual-colors-section active">
+                    <p style="color: #6c757d; font-size: 0.9rem; margin-bottom: 10px;">
+                        💡 Используйте цветные кружки справа от каждого элемента данных для настройки индивидуальных цветов.
+                    </p>
+                </div>
+            </div>
+
+            <button type="button" id="bar-submit-btn" class="submit-btn" onclick="submitChart('bar')">🚀 Создать горизонтальную диаграмму</button>
+            <button type="button" id="bar-cancel-btn" class="cancel-edit-btn" onclick="cancelEdit()">❌ Отменить редактирование</button>
+        </div>
+
+        <!-- ФОРМА КРУГОВОЙ ДИАГРАММЫ -->
+        <div id="pie-form" class="form-container">
+            <div id="pie-editing-indicator" class="editing-indicator">
+                <div class="editing-title">✏️ Режим редактирования круговой диаграммы</div>
+                <div>Редактируется: "<span class="editing-chart-title"></span>"</div>
+            </div>
+            
+            <h3 class="form-title">🥧 Создание круговой диаграммы</h3>
+            
+            <div class="form-group">
+                <label class="form-label">Название диаграммы:</label>
+                <input type="text" id="pie-title" class="form-input" placeholder="Введите название диаграммы">
+            </div>
+
+            <div class="data-container">
+                <div class="data-header">
+                    <div class="data-title">📝 Данные диаграммы</div>
+                    <button type="button" class="add-data-btn" onclick="addDataRow('pie-data-container', 'pie')">➕ Добавить сегмент</button>
+                </div>
+                <div id="pie-data-container">
+                    <div class="data-row">
+                        <input type="text" value="Сегмент A" placeholder="Название сегмента">
+                        <input type="number" value="35.5" step="0.1" placeholder="Значение">
+                        <input type="color" value="#FF6B6B" class="individual-color">
+                        <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+                    </div>
+                    <div class="data-row">
+                        <input type="text" value="Сегмент B" placeholder="Название сегмента">
+                        <input type="number" value="25.3" step="0.1" placeholder="Значение">
+                        <input type="color" value="#4ECDC4" class="individual-color">
+                        <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+                    </div>
+                    <div class="data-row">
+                        <input type="text" value="Сегмент C" placeholder="Название сегмента">
+                        <input type="number" value="20.7" step="0.1" placeholder="Значение">
+                        <input type="color" value="#45B7D1" class="individual-color">
+                        <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+                    </div>
+                    <div class="data-row">
+                        <input type="text" value="Сегмент D" placeholder="Название сегмента">
+                        <input type="number" value="18.5" step="0.1" placeholder="Значение">
+                        <input type="color" value="#F7DC6F" class="individual-color">
+                        <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="pie-submit-btn" class="submit-btn" onclick="submitChart('pie')">🚀 Создать круговую диаграмму</button>
+            <button type="button" id="pie-cancel-btn" class="cancel-edit-btn" onclick="cancelEdit()">❌ Отменить редактирование</button>
+        </div>
+
+        <!-- ФОРМА ЛИНЕЙНОЙ ДИАГРАММЫ -->
+        <div id="line-form" class="form-container">
+            <div id="line-editing-indicator" class="editing-indicator">
+                <div class="editing-title">✏️ Режим редактирования линейной диаграммы</div>
+                <div>Редактируется: "<span class="editing-chart-title"></span>"</div>
+            </div>
+            
+            <h3 class="form-title">📉 Создание линейной диаграммы</h3>
+            
+            <div class="form-group">
+                <label class="form-label">Название диаграммы:</label>
+                <input type="text" id="line-title" class="form-input" placeholder="Введите название диаграммы">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Название оси X:</label>
+                <input type="text" id="line-haxis" class="form-input" placeholder="Период">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Название оси Y:</label>
+                <input type="text" id="line-vaxis" class="form-input" placeholder="Значения">
+            </div>
+
+            <div id="line-options" class="line-options show">
+                <div class="line-options-title">⚙️ Настройки линии</div>
+                <div class="line-options-grid">
+                    <div class="form-group">
+                        <label class="form-label">Тип кривой:</label>
+                        <select id="line-curve-type" class="form-input">
+                            <option value="none">Прямые линии</option>
+                            <option value="function" selected>Сглаженные линии</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Размер точек:</label>
+                        <input type="number" id="line-point-size" class="form-input" value="5" min="0" max="20">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Толщина линии:</label>
+                        <input type="number" id="line-width" class="form-input" value="3" min="1" max="10">
+                    </div>
+                </div>
+            </div>
+
+            <div id="line-series-info" class="series-info">
+                📊 Настройте категории и серии для создания линейной диаграммы с заголовками полей
+            </div>
+
+            <div class="multi-series-container">
+                <div class="categories-section">
+                    <div class="data-header">
+                        <div class="data-title">🏷️ Периоды (ось X)</div>
+                        <button type="button" class="add-data-btn" onclick="addMultiSeriesCategory('line')">➕ Добавить период</button>
+                    </div>
+                    <div id="line-categories-container">
+                        <div class="category-data-row">
+                            <input type="text" class="category-input" value="2020" placeholder="Название периода">
+                            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesCategory(this, 'line')">🗑️</button>
+                        </div>
+                        <div class="category-data-row">
+                            <input type="text" class="category-input" value="2021" placeholder="Название периода">
+                            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesCategory(this, 'line')">🗑️</button>
+                        </div>
+                        <div class="category-data-row">
+                            <input type="text" class="category-input" value="2022" placeholder="Название периода">
+                            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesCategory(this, 'line')">🗑️</button>
+                        </div>
+                        <div class="category-data-row">
+                            <input type="text" class="category-input" value="2023" placeholder="Название периода">
+                            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesCategory(this, 'line')">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="series-section">
+                    <div class="data-header">
+                        <div class="data-title">📈 Линии данных</div>
+                        <button type="button" class="add-data-btn" onclick="addMultiSeriesRow('line')">➕ Добавить линию</button>
+                    </div>
+                    <div id="line-series-container">
+                        <div class="series-row">
+                            <input type="text" class="series-name-input" value="Доходы" placeholder="Название линии">
+                            <input type="color" class="series-color-input" value="#FF6B6B">
+                            <div class="series-values-container">
+                                <div class="value-input-group">
+                                    <div class="category-label">2020</div>
+                                    <input type="number" class="series-value-input" value="100" step="0.01" placeholder="Значение">
+                                </div>
+                                <div class="value-input-group">
+                                    <div class="category-label">2021</div>
+                                    <input type="number" class="series-value-input" value="120" step="0.01" placeholder="Значение">
+                                </div>
+                                <div class="value-input-group">
+                                    <div class="category-label">2022</div>
+                                    <input type="number" class="series-value-input" value="150" step="0.01" placeholder="Значение">
+                                </div>
+                                <div class="value-input-group">
+                                    <div class="category-label">2023</div>
+                                    <input type="number" class="series-value-input" value="180" step="0.01" placeholder="Значение">
+                                </div>
+                            </div>
+                            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesRow(this, 'line')">🗑️</button>
+                        </div>
+                        <div class="series-row">
+                            <input type="text" class="series-name-input" value="Расходы" placeholder="Название линии">
+                            <input type="color" class="series-color-input" value="#4ECDC4">
+                            <div class="series-values-container">
+                                <div class="value-input-group">
+                                    <div class="category-label">2020</div>
+                                    <input type="number" class="series-value-input" value="80" step="0.01" placeholder="Значение">
+                                </div>
+                                <div class="value-input-group">
+                                    <div class="category-label">2021</div>
+                                    <input type="number" class="series-value-input" value="95" step="0.01" placeholder="Значение">
+                                </div>
+                                <div class="value-input-group">
+                                    <div class="category-label">2022</div>
+                                    <input type="number" class="series-value-input" value="110" step="0.01" placeholder="Значение">
+                                </div>
+                                <div class="value-input-group">
+                                    <div class="category-label">2023</div>
+                                    <input type="number" class="series-value-input" value="125" step="0.01" placeholder="Значение">
+                                </div>
+                            </div>
+                            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesRow(this, 'line')">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="line-submit-btn" class="submit-btn" onclick="submitChart('line')">🚀 Создать линейную диаграмму</button>
+            <button type="button" id="line-cancel-btn" class="cancel-edit-btn" onclick="cancelEdit()">❌ Отменить редактирование</button>
+        </div>
+
+        <!-- РАЗДЕЛ ДИАГРАММ -->
+        <div class="charts-section">
+            <div class="charts-header">
+                <h2 class="charts-title">📊 Мои диаграммы</h2>
+                <div class="charts-controls">
+                    <button class="control-btn export-btn" onclick="showExportModal()">📤 Экспорт</button>
+                    <button class="control-btn clear-btn" onclick="clearAllCharts()">🧹 Очистить всё</button>
+                </div>
+            </div>
+            
+            <div id="charts-list">
+                <div style="text-align: center; color: #666; margin: 60px 0; font-size: 18px; padding: 40px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 15px; border: 2px dashed #dee2e6;">
+                    🎯 <strong>Диаграммы будут появляться здесь</strong><br>
+                    <small style="font-size: 14px; margin-top: 10px; display: block;">Выберите тип диаграммы выше и заполните данные</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- КНОПКА "НАВЕРХ" -->
+    <button id="scroll-to-top" class="scroll-to-top" onclick="scrollToTop()" title="Наверх"></button>
+
+    <!-- МОДАЛЬНОЕ ОКНО ЭКСПОРТА -->
+    <div id="export-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeExportModal()">&times;</span>
+            <h3 class="modal-title">📤 Экспорт диаграмм</h3>
+            <p style="color: #6c757d; text-align: center; margin-bottom: 20px;">
+                Выберите формат для экспорта всех диаграмм:
+            </p>
+            <div class="modal-buttons">
+                <button class="modal-btn" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white;" onclick="exportAllAsJSON()">💾 JSON страница</button>
+                <button class="modal-btn" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); color: white;" onclick="exportAllAsCSV()">📋 CSV данные</button>
+                <button class="modal-btn" style="background: linear-gradient(135deg, #6f42c1 0%, #e83e8c 100%); color: white;" onclick="exportAsText()">📝 Текстовый отчет</button>
+                <button class="modal-btn" style="background: linear-gradient(135deg, #fd7e14 0%, #e55a00 100%); color: white;" onclick="exportAllChartsAsHTML()">📄 HTML страница</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+var chartsData = {};
+var chartInstances = {};
+var chartVersions = {};
+var originalDataArrays = {};
+var legendVisibilityStates = {}; // Новая переменная для отслеживания состояний видимости
+var chartCounter = 0;
+var isGoogleChartsLoaded = false;
+var editingMode = false;
+var editingChartId = null;
+var currentUser = null;
+
+// Переменные для управления видимостью проектов
+var allProjects = [];
+var showingAllProjects = false;
+var currentFilter = 'all'; // Новая переменная для текущего фильтра
+
+// ПАЛИТРА ЯРКИХ ЦВЕТОВ
+var brightColors = [
+  '#4285F4', '#34A853', '#FBBC04', '#EA4335', '#9C27B0',
+  '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA726', '#66BB6A',
+  '#EF5350', '#AB47BC', '#5C6BC0', '#42A5F5', '#26C6DA',
+  '#FFEE58', '#FF7043', '#8D6E63', '#78909C', '#F06292'
+];
+
+// ФУНКЦИЯ ПОКАЗА УВЕДОМЛЕНИЙ БЕЗ НАЛОЖЕНИЯ
+var notificationQueue = [];
+var isShowingNotification = false;
+
+function showNotification(message, type) {
+  type = type || 'success';
+  
+  // Добавляем в очередь
+  notificationQueue.push({message: message, type: type});
+  
+  // Если не показываем уведомление, начинаем показ
+  if (!isShowingNotification) {
+    showNextNotification();
+  }
+}
+
+function showNextNotification() {
+  if (notificationQueue.length === 0) {
+    isShowingNotification = false;
+    return;
+  }
+  
+  isShowingNotification = true;
+  var notification = notificationQueue.shift();
+  
+  // Удаляем предыдущее уведомление если есть
+  var existingNotification = document.querySelector('.notification');
+  if (existingNotification) {
+    existingNotification.remove();
+  }
+  
+  var notificationDiv = document.createElement('div');
+  notificationDiv.className = 'notification ' + notification.type;
+  notificationDiv.textContent = notification.message;
+  
+  document.body.appendChild(notificationDiv);
+  
+  // Показываем уведомление
+  setTimeout(function() {
+    notificationDiv.classList.add('show');
+  }, 100);
+  
+  // Скрываем через 3 секунды
+  setTimeout(function() {
+    notificationDiv.classList.remove('show');
+    setTimeout(function() {
+      if (notificationDiv.parentNode) {
+        notificationDiv.parentNode.removeChild(notificationDiv);
+      }
+      // Показываем следующее уведомление
+            setTimeout(showNextNotification, 200);
+    }, 300);
+  }, 3000);
+}
+
+// ЗАГРУЗКА GOOGLE CHARTS
+google.charts.load('current', {packages: ['corechart']});
+google.charts.setOnLoadCallback(function() {
+  isGoogleChartsLoaded = true;
+  showNotification('🎉 Конструктор диаграмм готов к работе с комитетами и управлениями!');
+});
+
+// ФУНКЦИИ АВТОРИЗАЦИИ И ПРОЕКТОВ
+
+// Загрузка информации о пользователе
+async function loadUserInfo() {
+    try {
+        const response = await fetch('/api/user');
+        if (response.ok) {
+            currentUser = await response.json();
+            document.getElementById('current-username').textContent = currentUser.username;
+            
+            const userNav = document.querySelector('.user-nav');
+            
+            // Очищаем существующие кнопки (кроме кнопки выхода)
+            const logoutBtn = userNav.querySelector('.btn-danger');
+            userNav.innerHTML = '';
+            
+            // Добавляем кнопку галереи для всех пользователей
+            const galleryLink = document.createElement('a');
+            galleryLink.href = '/gallery';
+            
+            if (currentUser.role === 'admin') {
+                // Для админа - доступ ко всем проектам
+                galleryLink.className = 'btn btn-secondary';
+                galleryLink.textContent = '💼 Комитеты и управления';
+                
+                // Добавляем админ панель
+                const adminLink = document.createElement('a');
+                adminLink.href = '/admin';
+                adminLink.className = 'btn btn-primary';
+                adminLink.textContent = '👑 Админ панель';
+                userNav.appendChild(adminLink);
+            } else {
+                // Для обычного пользователя - доступ к публичным проектам
+                galleryLink.className = 'btn btn-info';
+                galleryLink.textContent = '🌐 Публичная страницы';
+            }
+            
+            userNav.appendChild(galleryLink);
+            
+            // Добавляем кнопку выхода
+            userNav.appendChild(logoutBtn);
+        } else {
+            window.location.href = '/login';
+        }
+    } catch (error) {
+        console.error('Ошибка загрузки информации о пользователе:', error);
+        window.location.href = '/login';
+    }
+}
+
+// Загрузка проектов пользователя (только своих для обычных пользователей)
+async function loadUserProjects() {
+    try {
+        const response = await fetch('/api/projects');
+        allProjects = await response.json();
+        
+        const projectsList = document.getElementById('projects-list');
+        const toggleBtn = document.getElementById('toggle-projects-btn');
+        
+        if (allProjects.length === 0) {
+            projectsList.innerHTML = '<p style="text-align: center; color: #6c757d; grid-column: 1 / -1;">У вас пока нет сохраненных страниц</p>';
+            toggleBtn.classList.remove('show');
+            return;
+        }
+        
+        // Сбрасываем состояние видимости и фильтр
+        showingAllProjects = false;
+        currentFilter = 'all';
+        document.getElementById('projects-filter').value = 'all';
+        updateToggleButton();
+        
+        renderProjects();
+        
+    } catch (error) {
+        console.error('Ошибка загрузки страницы:', error);
+        showNotification('❌ Ошибка загрузки страницы', 'error');
+    }
+}
+
+// Функция применения фильтра проектов
+function applyProjectsFilter() {
+    const filterSelect = document.getElementById('projects-filter');
+    currentFilter = filterSelect.value;
+    
+    // Сбрасываем состояние видимости при смене фильтра
+    showingAllProjects = false;
+    updateToggleButton();
+    
+    renderProjects();
+    
+    // Показываем уведомление о примененном фильтре
+    const filterMessages = {
+        'all': '📂 Показаны все страницы',
+        'public': '🌐 Показаны только публичные страницы',
+        'private': '🔒 Показаны только приватные страницы'
+    };
+    
+    showNotification(filterMessages[currentFilter] || '🔍 Фильтр применен');
+}
+
+// Функция фильтрации проектов по типу
+function getFilteredProjects() {
+    switch (currentFilter) {
+        case 'public':
+            return allProjects.filter(project => project.is_public);
+        case 'private':
+            return allProjects.filter(project => !project.is_public);
+        case 'all':
+        default:
+            return allProjects;
+    }
+}
+
+// Функция отрисовки проектов с учетом фильтра
+function renderProjects() {
+    const projectsList = document.getElementById('projects-list');
+    const toggleBtn = document.getElementById('toggle-projects-btn');
+    
+    // Получаем отфильтрованные проекты
+    const filteredProjects = getFilteredProjects();
+    
+    if (filteredProjects.length === 0) {
+        const filterMessages = {
+            'all': 'У вас пока нет сохраненных страниц',
+            'public': 'У вас нет публичных страниц',
+            'private': 'У вас нет приватных страниц'
+        };
+        
+        projectsList.innerHTML = `<p style="text-align: center; color: #6c757d; grid-column: 1 / -1;">${filterMessages[currentFilter]}</p>`;
+        toggleBtn.classList.remove('show');
+        return;
+    }
+    
+    // Показываем кнопку переключения только если отфильтрованных проектов больше 3
+    if (filteredProjects.length > 3) {
+        toggleBtn.classList.add('show');
+    } else {
+        toggleBtn.classList.remove('show');
+    }
+    
+    projectsList.innerHTML = '';
+    
+    // Определяем количество проектов для показа
+    const projectsToShow = showingAllProjects ? filteredProjects : filteredProjects.slice(0, 3);
+    const hiddenProjects = showingAllProjects ? [] : filteredProjects.slice(3);
+    
+    // Создаем карточки для видимых проектов
+    projectsToShow.forEach((project, index) => {
+        const projectCard = createProjectCard(project);
+        projectCard.classList.add('filter-in');
+        projectsList.appendChild(projectCard);
+    });
+    
+    // Создаем карточки для скрытых проектов
+    hiddenProjects.forEach((project, index) => {
+        const projectCard = createProjectCard(project);
+        projectCard.classList.add('hidden-project');
+        projectsList.appendChild(projectCard);
+    });
+}
+
+// Функция создания карточки проекта
+function createProjectCard(project) {
+    const projectCard = document.createElement('div');
+    projectCard.className = 'project-card';
+    
+    // Определяем текст и стиль кнопки статуса
+    const isPublic = project.is_public;
+    const statusClass = isPublic ? 'public' : 'private';
+    const statusIcon = isPublic ? '🌐' : '🔒';
+    const statusText = isPublic ? 'Публичный' : 'Приватный';
+    const toggleIcon = isPublic ? '🔒' : '🌐';
+    const toggleText = isPublic ? 'Сделать приватным' : 'Сделать публичным';
+    const toggleClass = isPublic ? 'private' : 'public';
+    
+    projectCard.innerHTML = `
+        <div class="project-status ${statusClass}">
+            ${statusIcon} ${statusText}
+        </div>
+        <div class="project-title">${project.title}</div>
+        <div class="project-description">
+            ${project.description || 'Без описания'}
+        </div>
+        <div class="project-meta">
+            <div><strong>Создан:</strong> ${new Date(project.created_at).toLocaleDateString('ru-RU')}</div>
+            <div><strong>Обновлен:</strong> ${new Date(project.updated_at).toLocaleDateString('ru-RU')}</div>
+        </div>
+        <div class="project-actions">
+            <button onclick="loadProject(${project.id})" class="btn btn-primary">📂 Загрузить</button>
+            <a href="/view/${project.id}" target="_blank" class="btn btn-secondary">👁️ Просмотр</a>
+            <button onclick="toggleProjectStatus(${project.id}, ${!isPublic})" 
+                    class="btn toggle-status-btn ${toggleClass}" 
+                    title="${toggleText}">
+                ${toggleIcon}
+            </button>
+            <button onclick="deleteUserProject(${project.id})" class="btn btn-danger">🗑️ Удалить</button>
+        </div>
+    `;
+    
+    return projectCard;
+}
+
+// Функция переключения видимости проектов
+function toggleProjectsVisibility() {
+    const projectsList = document.getElementById('projects-list');
+    const hiddenProjects = projectsList.querySelectorAll('.project-card.hidden-project');
+    
+    if (!showingAllProjects) {
+        // Показываем все проекты
+        showingAllProjects = true;
+        
+        hiddenProjects.forEach((project, index) => {
+            setTimeout(() => {
+                project.classList.add('show-hidden');
+            }, index * 100); // Задержка для плавной анимации
+        });
+        
+        const filteredCount = getFilteredProjects().length;
+        showNotification(`📂 Показаны все страницы (${filteredCount})`);
+    } else {
+        // Скрываем лишние проекты
+        showingAllProjects = false;
+        
+        hiddenProjects.forEach((project, index) => {
+            project.classList.add('hide-project');
+            setTimeout(() => {
+                project.classList.remove('show-hidden', 'hide-project');
+            }, 300); // Время анимации скрытия
+        });
+        
+        showNotification('📁 Скрыты лишние страницы');
+    }
+    
+    updateToggleButton();
+}
+
+// Функция обновления текста кнопки переключения
+function updateToggleButton() {
+    const toggleBtn = document.getElementById('toggle-projects-btn');
+    const toggleIcon = document.getElementById('toggle-projects-icon');
+    const toggleText = document.getElementById('toggle-projects-text');
+    
+    if (showingAllProjects) {
+        toggleIcon.textContent = '📁';
+        toggleText.textContent = 'Скрыть лишние';
+    } else {
+        toggleIcon.textContent = '📂';
+        toggleText.textContent = 'Показать все';
+    }
+}
+
+// Переключение статуса проекта
+async function toggleProjectStatus(projectId, makePublic) {
+    try {
+        const action = makePublic ? 'сделать публичным' : 'сделать приватным';
+        const icon = makePublic ? '🌐' : '🔒';
+        
+        if (!confirm(`${icon} Подтвердите действие: ${action} эту страницу?`)) {
+            return;
+        }
+        
+        // Сначала получаем текущие данные проекта
+        const getResponse = await fetch(`/api/projects/${projectId}`);
+        if (!getResponse.ok) {
+            throw new Error('Не удалось получить данные страницы');
+        }
+        
+        const project = await getResponse.json();
+        
+        // Обновляем проект с новым статусом
+        const response = await fetch(`/api/projects/${projectId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                title: project.title,
+                description: project.description,
+                chartData: project.chart_data,
+                isPublic: makePublic
+            })
+        });
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            
+            if (response.status === 404) {
+                throw new Error('Страница не найден');
+            } else if (response.status === 403) {
+                throw new Error('Нет прав для изменения этой страницы');
+            } else if (response.status === 401) {
+                throw new Error('Не авторизован. Попробуйте перезайти в систему');
+            } else {
+                throw new Error(`Ошибка сервера ${response.status}: ${errorText}`);
+            }
+        }
+        
+        const responseText = await response.text();
+        let result;
+        
+        try {
+            result = JSON.parse(responseText);
+        } catch (parseError) {
+            // Если ответ не JSON, считаем операцию успешной если статус 200
+            if (response.status === 200) {
+                result = { success: true };
+            } else {
+                throw new Error(`Неожиданный ответ сервера: ${responseText}`);
+            }
+        }
+        
+        if (result.success || response.status === 200) {
+            const statusText = makePublic ? 'публичным' : 'приватным';
+            const statusIcon = makePublic ? '🌐' : '🔒';
+            showNotification(`${statusIcon} Страница успешно создана ${statusText}!`);
+            
+            // Обновляем список проектов
+            loadUserProjects();
+        } else {
+            throw new Error(result.error || result.message || 'Неизвестная ошибка');
+        }
+        
+    } catch (error) {
+        console.error('Ошибка изменения статуса страницы:', error);
+        showNotification('❌ Ошибка изменения статуса: ' + error.message, 'error');
+    }
+}
+
+// Сохранение текущего проекта
+async function saveCurrentProject() {
+    const title = document.getElementById('project-title').value.trim();
+    const description = document.getElementById('project-description').value.trim();
+    const isPublic = document.getElementById('project-public').checked;
+    
+    if (!title) {
+        showNotification('⚠️ Введите название страницы', 'warning');
+        return;
+    }
+    
+    if (Object.keys(chartsData).length === 0) {
+        showNotification('⚠️ Нет диаграмм для сохранения', 'warning');
+        return;
+    }
+    
+    try {
+        const projectData = {
+            version: '4.8-gallery-with-filter',
+            timestamp: new Date().toISOString(),
+            chartCounter: chartCounter,
+            charts: chartsData,
+            chartVersions: chartVersions
+        };
+        
+        const response = await fetch('/api/projects', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                title: title,
+                description: description,
+                chartData: projectData,
+                isPublic: isPublic
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            const statusIcon = isPublic ? '🌐' : '🔒';
+            const statusText = isPublic ? 'публичный' : 'приватный';
+            showNotification(`💾 ${statusIcon} Страница "${title}" (${statusText}) успешно сохранена!`);
+            document.getElementById('project-title').value = '';
+            document.getElementById('project-description').value = '';
+            document.getElementById('project-public').checked = false;
+            loadUserProjects();
+        } else {
+            throw new Error(result.error || 'Ошибка сохранения');
+        }
+    } catch (error) {
+        console.error('Ошибка сохранения страницы:', error);
+        showNotification('❌ Ошибка сохранения страницы: ' + error.message, 'error');
+    }
+}
+
+// Загрузка проекта
+async function loadProject(projectId) {
+    try {
+        const response = await fetch(`/api/projects/${projectId}`);
+        const project = await response.json();
+        
+        if (!project.canEdit) {
+            showNotification('⚠️ У вас нет прав для редактирования этого страницы', 'warning');
+            return;
+        }
+        
+        // Очищаем текущие диаграммы
+        if (confirm('Загрузить страницу? Текущие диаграммы будут заменены.')) {
+            clearAllCharts(false);
+            
+            const chartData = project.chart_data;
+            
+            if (chartData && chartData.charts) {
+                chartsData = chartData.charts;
+                chartVersions = chartData.chartVersions || {};
+                chartCounter = chartData.chartCounter || Object.keys(chartsData).length;
+                
+                // Отрисовываем все диаграммы
+                Object.keys(chartsData).forEach(chartId => {
+                    const data = chartsData[chartId];
+                    drawChart(chartId, data);
+                });
+                
+                updateChartsCount();
+                const statusIcon = project.is_public ? '🌐' : '🔒';
+                const statusText = project.is_public ? 'публичный' : 'приватный';
+                showNotification(`📂 ${statusIcon} Страница "${project.title}" (${statusText}) успешно загружен!`);
+                
+                // Прокручиваем к диаграммам
+                document.querySelector('.charts-section').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    } catch (error) {
+        console.error('Ошибка загрузки страницы:', error);
+        showNotification('❌ Ошибка загрузки страницы: ' + error.message, 'error');
+    }
+}
+
+// Удаление проекта
+async function deleteUserProject(projectId) {
+    if (!confirm('Удалить страницу? Это действие необратимо.')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/projects/${projectId}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showNotification('🗑️ Страница успешно удален');
+            loadUserProjects();
+        } else {
+            throw new Error(result.error || 'Ошибка удаления');
+        }
+    } catch (error) {
+        console.error('Ошибка удаления страницы:', error);
+        showNotification('❌ Ошибка удаления страницы: ' + error.message, 'error');
+    }
+}
+
+// Выход из системы
+async function logout() {
+    if (confirm('Выйти из системы? Несохраненные изменения будут потеряны.')) {
+        try {
+            localStorage.setItem('userLoggedOut', 'true');
+            sessionStorage.setItem('userLoggedOut', 'true');
+            
+            await fetch('/api/logout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+        } catch (error) {
+            console.log('API выхода недоступно');
+        }
+        
+        clearAllUserData();
+        window.location.href = '/login?logout=true';
+    }
+}
+
+function clearAllUserData() {
+    const logoutFlag = localStorage.getItem('userLoggedOut');
+    localStorage.clear();
+    if (logoutFlag) {
+        localStorage.setItem('userLoggedOut', 'true');
+    }
+    
+    sessionStorage.clear();
+    sessionStorage.setItem('userLoggedOut', 'true');
+    
+    const cookies = document.cookie.split(";");
+    for (let cookie of cookies) {
+        const eqPos = cookie.indexOf("=");
+        const name = eqPos > -1 ? cookie.substr(0, eqPos).trim() : cookie.trim();
+        
+        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=" + window.location.hostname;
+        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=." + window.location.hostname;
+    }
+    
+    if (typeof currentUser !== 'undefined') {
+        currentUser = null;
+    }
+}
+
+// ОБРАБОТЧИКИ ТИПОВ ДИАГРАММ
+document.addEventListener('DOMContentLoaded', function() {
+    loadUserInfo();
+    loadUserProjects();
+    
+    // Обработка выбора типа диаграммы
+    var chartTypeInputs = document.querySelectorAll('input[name="chartType"]');
+    chartTypeInputs.forEach(function(input) {
+        input.addEventListener('change', function() {
+            if (this.checked) {
+                showForm(this.value);
+            }
+        });
+    });
+
+    // Обработка режимов цветов для каждого типа диаграммы
+    ['column', 'bar'].forEach(function(type) {
+        var colorModeInputs = document.querySelectorAll(`input[name="${type}-color-mode"]`);
+        colorModeInputs.forEach(function(input) {
+            input.addEventListener('change', function() {
+                updateColorMode(type, this.value);
+            });
+        });
+    });
+
+    // Кнопка "наверх"
+    var scrollToTopBtn = document.getElementById('scroll-to-top');
+    window.addEventListener('scroll', function() {
+        if (window.pageYOffset > 300) {
+            scrollToTopBtn.classList.add('show');
+            if (window.pageYOffset > 1000) {
+                scrollToTopBtn.classList.add('pulse');
+            }
+        } else {
+            scrollToTopBtn.classList.remove('show', 'pulse');
+        }
+    });
+
+    updateChartsCount();
+});
+
+// ФУНКЦИИ УПРАВЛЕНИЯ ФОРМАМИ
+function showForm(chartType) {
+    var forms = document.querySelectorAll('.form-container');
+    forms.forEach(function(form) {
+        form.classList.remove('active');
+    });
+    
+    var targetForm = document.getElementById(chartType + '-form');
+    if (targetForm) {
+        targetForm.classList.add('active');
+    }
+}
+
+// ФУНКЦИИ УПРАВЛЕНИЯ ЦВЕТАМИ
+function toggleColorSettings(chartType) {
+    var colorOptions = document.getElementById(chartType + '-color-options');
+    var toggleIcon = document.getElementById(chartType + '-toggle-icon');
+    var toggleText = document.getElementById(chartType + '-toggle-text');
+    var toggleBtn = toggleIcon.parentElement;
+    
+    if (colorOptions.classList.contains('show')) {
+        colorOptions.classList.remove('show');
+        toggleIcon.textContent = '🎨';
+        toggleText.textContent = 'Настроить цвета';
+        toggleBtn.classList.remove('active');
+    } else {
+        colorOptions.classList.add('show');
+        toggleIcon.textContent = '🎯';
+        toggleText.textContent = 'Скрыть настройки';
+        toggleBtn.classList.add('active');
+    }
+}
+
+function updateColorMode(chartType, mode) {
+    var singleSection = document.getElementById(chartType + '-single-color');
+    var individualSection = document.getElementById(chartType + '-individual-colors');
+    
+    if (mode === 'single') {
+        singleSection.classList.add('active');
+        individualSection.classList.remove('active');
+    } else {
+        singleSection.classList.remove('active');
+        individualSection.classList.add('active');
+    }
+}
+
+// ФУНКЦИИ УПРАВЛЕНИЯ ДАННЫМИ
+function addDataRow(containerId, chartType) {
+    var container = document.getElementById(containerId);
+    var newRow = document.createElement('div');
+    newRow.className = 'data-row';
+    
+    var randomColor = brightColors[Math.floor(Math.random() * brightColors.length)];
+    
+    newRow.innerHTML = `
+        <input type="text" value="" placeholder="Название элемента">
+        <input type="number" value="0" step="0.01" placeholder="Значение">
+        <input type="color" value="${randomColor}" class="individual-color">
+        <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+    `;
+    
+    container.appendChild(newRow);
+    showNotification('➕ Новый элемент добавлен');
+}
+
+function removeDataRow(button) {
+    var row = button.parentElement;
+    var container = row.parentElement;
+    
+    if (container.children.length > 1) {
+        row.remove();
+        showNotification('🗑️ Элемент удален');
+    } else {
+        showNotification('⚠️ Должен остаться хотя бы один элемент', 'warning');
+    }
+}
+
+// ФУНКЦИИ ДЛЯ МНОГОСЕРИЙНЫХ ДИАГРАММ
+function addMultiSeriesCategory(chartType) {
+    var container = document.getElementById(chartType + '-categories-container');
+    var newRow = document.createElement('div');
+    newRow.className = 'category-data-row';
+    
+    newRow.innerHTML = `
+        <input type="text" class="category-input" value="" placeholder="Название категории">
+        <button type="button" class="remove-row-btn" onclick="removeMultiSeriesCategory(this, '${chartType}')">🗑️</button>
+    `;
+    
+    container.appendChild(newRow);
+    updateSeriesValueFields(chartType);
+    showNotification('➕ Новая категория добавлена');
+}
+
+function removeMultiSeriesCategory(button, chartType) {
+    var row = button.parentElement;
+    var container = row.parentElement;
+    
+    if (container.children.length > 1) {
+        row.remove();
+        updateSeriesValueFields(chartType);
+        showNotification('🗑️ Категория удалена');
+    } else {
+        showNotification('⚠️ Должна остаться хотя бы одна категория', 'warning');
+    }
+}
+
+function addMultiSeriesRow(chartType) {
+    var container = document.getElementById(chartType + '-series-container');
+    var categoriesContainer = document.getElementById(chartType + '-categories-container');
+    var categories = categoriesContainer.querySelectorAll('.category-input');
+    
+    var newRow = document.createElement('div');
+    newRow.className = 'series-row';
+    
+    var randomColor = brightColors[Math.floor(Math.random() * brightColors.length)];
+    
+    var valuesHTML = '';
+    categories.forEach(function(categoryInput, index) {
+        var categoryName = categoryInput.value || `Категория ${index + 1}`;
+        valuesHTML += `
+            <div class="value-input-group">
+                <div class="category-label">${categoryName}</div>
+                <input type="number" class="series-value-input" value="0" step="0.01" placeholder="Значение">
+            </div>
+        `;
+    });
+    
+    newRow.innerHTML = `
+        <div class="series-header">
+            <input type="text" class="series-name-input" value="" placeholder="Название серии">
+            <input type="color" class="series-color-input" value="${randomColor}">
+            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesRow(this, '${chartType}')">🗑️</button>
+        </div>
+        <div class="series-values-container">
+            ${valuesHTML}
+        </div>
+    `;
+    
+    container.appendChild(newRow);
+    showNotification('➕ Новая серия добавлена');
+}
+
+function removeMultiSeriesRow(button, chartType) {
+    var row = button.closest('.series-row');
+    var container = row.parentElement;
+    
+    if (container.children.length > 1) {
+        row.remove();
+        showNotification('🗑️ Серия удалена');
+    } else {
+        showNotification('⚠️ Должна остаться хотя бы одна серия', 'warning');
+    }
+}
+
+function updateSeriesValueFields(chartType) {
+    var categoriesContainer = document.getElementById(chartType + '-categories-container');
+    var seriesContainer = document.getElementById(chartType + '-series-container');
+    var categories = categoriesContainer.querySelectorAll('.category-input');
+    var seriesRows = seriesContainer.querySelectorAll('.series-row');
+    
+    seriesRows.forEach(function(seriesRow) {
+        var valuesContainer = seriesRow.querySelector('.series-values-container');
+        var existingValues = {};
+        
+        var existingInputs = valuesContainer.querySelectorAll('.series-value-input');
+        var existingLabels = valuesContainer.querySelectorAll('.category-label');
+        existingLabels.forEach(function(label, index) {
+            if (existingInputs[index]) {
+                existingValues[label.textContent] = existingInputs[index].value;
+            }
+        });
+        
+        var newHTML = '';
+        categories.forEach(function(categoryInput, index) {
+            var categoryName = categoryInput.value || `Категория ${index + 1}`;
+            var savedValue = existingValues[categoryName] || '0';
+            
+            newHTML += `
+                <div class="value-input-group">
+                    <div class="category-label">${categoryName}</div>
+                    <input type="number" class="series-value-input" value="${savedValue}" step="0.01" placeholder="Значение">
+                </div>
+            `;
+        });
+        
+        valuesContainer.innerHTML = newHTML;
+    });
+    
+    categories.forEach(function(categoryInput) {
+        categoryInput.addEventListener('input', function() {
+            updateCategoryLabels(chartType);
+        });
+    });
+}
+
+function updateCategoryLabels(chartType) {
+    var categoriesContainer = document.getElementById(chartType + '-categories-container');
+    var seriesContainer = document.getElementById(chartType + '-series-container');
+    var categories = categoriesContainer.querySelectorAll('.category-input');
+    var seriesRows = seriesContainer.querySelectorAll('.series-row');
+    
+    seriesRows.forEach(function(seriesRow) {
+        var categoryLabels = seriesRow.querySelectorAll('.category-label');
+        categoryLabels.forEach(function(label, index) {
+            if (categories[index]) {
+                var newName = categories[index].value || `Категория ${index + 1}`;
+                label.textContent = newName;
+            }
+        });
+    });
+}
+
+// ФУНКЦИИ СОЗДАНИЯ ДИАГРАММ
+function submitChart(chartType) {
+    if (!isGoogleChartsLoaded) {
+        showNotification('⏳ Google Charts еще загружается...', 'warning');
+        return;
+    }
+
+    try {
+        var chartData = {};
+        var isValid = false;
+
+        switch(chartType) {
+            case 'column':
+                chartData = createColumnChart();
+                isValid = validateChartData(chartData, 'column');
+                break;
+            case 'multi-column':
+                chartData = createMultiColumnChart();
+                isValid = validateChartData(chartData, 'multi-column');
+                break;
+            case 'bar':
+                chartData = createBarChart();
+                isValid = validateChartData(chartData, 'bar');
+                break;
+            case 'pie':
+                chartData = createPieChart();
+                isValid = validateChartData(chartData, 'pie');
+                break;
+            case 'line':
+                chartData = createLineChart();
+                isValid = validateChartData(chartData, 'line');
+                break;
+        }
+
+        if (isValid) {
+            var chartId;
+            if (editingMode && editingChartId) {
+                chartId = editingChartId;
+                showNotification('✏️ Диаграмма успешно обновлена!');
+            } else {
+                chartId = 'chart-' + (++chartCounter);
+                showNotification('🎉 Диаграмма успешно создана!');
+            }
+            
+            chartsData[chartId] = chartData;
+            chartVersions[chartId] = (chartVersions[chartId] || 0) + 1;
+            
+            drawChart(chartId, chartData);
+            
+            if (editingMode) {
+                exitEditingMode();
+            } else {
+                resetForm(chartType);
+            }
+            
+            updateChartsCount();
+            
+            setTimeout(function() {
+                document.querySelector('.charts-section').scrollIntoView({ behavior: 'smooth' });
+            }, 500);
+        }
+    } catch (error) {
+        console.error('Ошибка создания диаграммы:', error);
+        showNotification('❌ Ошибка создания диаграммы: ' + error.message, 'error');
+    }
+}
+
+function createColumnChart() {
+    var title = document.getElementById('column-title').value || 'Столбчатая диаграмма';
+    var hAxisTitle = document.getElementById('column-haxis').value || 'Категории';
+    var vAxisTitle = document.getElementById('column-vaxis').value || 'Значения';
+    var dataRows = document.querySelectorAll('#column-data-container .data-row');
+    var colorMode = document.querySelector('input[name="column-color-mode"]:checked').value;
+    
+    var colors = [];
+    var dataArray;
+    
+    if (colorMode === 'single') {
+        var mainColor = document.getElementById('column-main-color').value;
+        dataArray = [['Категория', 'Значение']];
+        
+        dataRows.forEach(function(row) {
+            var inputs = row.querySelectorAll('input');
+            var label = inputs[0].value.trim() || 'Без названия';
+            var value = parseFloat(inputs[1].value) || 0;
+            
+            dataArray.push([label, value]);
+        });
+        
+        colors = [mainColor];
+    } else {
+        dataArray = [['Категория', 'Значение', {'type': 'string', 'role': 'style'}]];
+        
+        dataRows.forEach(function(row) {
+            var inputs = row.querySelectorAll('input');
+            var label = inputs[0].value.trim() || 'Без названия';
+            var value = parseFloat(inputs[1].value) || 0;
+            var color = inputs[2].value;
+            
+            dataArray.push([label, value, 'color: ' + color]);
+            colors.push(color);
+        });
+    }
+    
+    return {
+        type: 'column',
+        title: title,
+        hAxisTitle: hAxisTitle,
+        vAxisTitle: vAxisTitle,
+        dataArray: dataArray,
+        colorSettings: {
+            mode: colorMode,
+            colors: colors
+        }
+    };
+}
+
+function createMultiColumnChart() {
+    var title = document.getElementById('multi-column-title').value || 'Многосерийная столбчатая диаграмма';
+    var hAxisTitle = document.getElementById('multi-column-haxis').value || 'Категории';
+    var vAxisTitle = document.getElementById('multi-column-vaxis').value || 'Значения';
+    
+    var categories = [];
+    var categoriesContainer = document.getElementById('multi-column-categories-container');
+    var categoryInputs = categoriesContainer.querySelectorAll('.category-input');
+    categoryInputs.forEach(function(input) {
+        categories.push(input.value.trim() || 'Категория');
+    });
+    
+    var series = [];
+    var seriesContainer = document.getElementById('multi-column-series-container');
+    var seriesRows = seriesContainer.querySelectorAll('.series-row');
+    
+    seriesRows.forEach(function(row) {
+        var seriesName = row.querySelector('.series-name-input').value.trim() || 'Серия';
+        var seriesColor = row.querySelector('.series-color-input').value;
+        var values = [];
+        
+        var valueInputs = row.querySelectorAll('.series-value-input');
+        valueInputs.forEach(function(input) {
+            values.push(parseFloat(input.value) || 0);
+        });
+        
+        series.push({
+            name: seriesName,
+            color: seriesColor,
+            values: values
+        });
+    });
+    
+    var dataArray = [['Категория', ...series.map(s => s.name)]];
+    
+    categories.forEach(function(category, index) {
+        var row = [category];
+        series.forEach(function(s) {
+            row.push(s.values[index] || 0);
+        });
+        dataArray.push(row);
+    });
+    
+    return {
+        type: 'multi-column',
+        title: title,
+        hAxisTitle: hAxisTitle,
+        vAxisTitle: vAxisTitle,
+        dataArray: dataArray,
+        colorSettings: {
+            mode: 'series',
+            colors: series.map(s => s.color)
+        }
+    };
+}
+
+function createBarChart() {
+    var title = document.getElementById('bar-title').value || 'Горизонтальная диаграмма';
+    var hAxisTitle = document.getElementById('bar-haxis').value || 'Значения';
+    var vAxisTitle = document.getElementById('bar-vaxis').value || 'Категории';
+    var dataRows = document.querySelectorAll('#bar-data-container .data-row');
+    var colorMode = document.querySelector('input[name="bar-color-mode"]:checked').value;
+    
+    var colors = [];
+    var dataArray;
+    
+    if (colorMode === 'single') {
+        var mainColor = document.getElementById('bar-main-color').value;
+        dataArray = [['Категория', 'Значение']];
+        
+        dataRows.forEach(function(row) {
+            var inputs = row.querySelectorAll('input');
+            var label = inputs[0].value.trim() || 'Без названия';
+            var value = parseFloat(inputs[1].value) || 0;
+            
+            dataArray.push([label, value]);
+        });
+        
+        colors = [mainColor];
+    } else {
+        dataArray = [['Категория', 'Значение', {'type': 'string', 'role': 'style'}]];
+        
+        dataRows.forEach(function(row) {
+            var inputs = row.querySelectorAll('input');
+            var label = inputs[0].value.trim() || 'Без названия';
+            var value = parseFloat(inputs[1].value) || 0;
+            var color = inputs[2].value;
+            
+            dataArray.push([label, value, 'color: ' + color]);
+            colors.push(color);
+        });
+    }
+    
+    return {
+        type: 'bar',
+        title: title,
+        hAxisTitle: hAxisTitle,
+        vAxisTitle: vAxisTitle,
+        dataArray: dataArray,
+        colorSettings: {
+            mode: colorMode,
+            colors: colors
+        }
+    };
+}
+
+function createPieChart() {
+    var title = document.getElementById('pie-title').value || 'Круговая диаграмма';
+    var dataRows = document.querySelectorAll('#pie-data-container .data-row');
+    
+    var dataArray = [['Сегмент', 'Значение']];
+    var colors = [];
+    
+    dataRows.forEach(function(row) {
+        var inputs = row.querySelectorAll('input');
+        var label = inputs[0].value.trim() || 'Без названия';
+        var value = parseFloat(inputs[1].value) || 0;
+        var color = inputs[2].value;
+        
+        dataArray.push([label, value]);
+        colors.push(color);
+    });
+    
+    return {
+        type: 'pie',
+        title: title,
+        dataArray: dataArray,
+        colorSettings: {
+            mode: 'individual',
+            colors: colors
+        }
+    };
+}
+
+function createLineChart() {
+    var title = document.getElementById('line-title').value || 'Линейная диаграмма';
+    var hAxisTitle = document.getElementById('line-haxis').value || 'Период';
+    var vAxisTitle = document.getElementById('line-vaxis').value || 'Значения';
+    
+    var categories = [];
+    var categoriesContainer = document.getElementById('line-categories-container');
+    var categoryInputs = categoriesContainer.querySelectorAll('.category-input');
+    categoryInputs.forEach(function(input) {
+        categories.push(input.value.trim() || 'Период');
+    });
+    
+    var series = [];
+    var seriesContainer = document.getElementById('line-series-container');
+    var seriesRows = seriesContainer.querySelectorAll('.series-row');
+    
+    seriesRows.forEach(function(row) {
+        var seriesName = row.querySelector('.series-name-input').value.trim() || 'Линия';
+        var seriesColor = row.querySelector('.series-color-input').value;
+        var values = [];
+        
+        var valueInputs = row.querySelectorAll('.series-value-input');
+        valueInputs.forEach(function(input) {
+            values.push(parseFloat(input.value) || 0);
+        });
+        
+        series.push({
+            name: seriesName,
+            color: seriesColor,
+            values: values
+        });
+    });
+    
+    var dataArray = [['Период', ...series.map(s => s.name)]];
+    
+    categories.forEach(function(category, index) {
+        var row = [category];
+        series.forEach(function(s) {
+            row.push(s.values[index] || 0);
+        });
+        dataArray.push(row);
+    });
+    
+    var lineOptions = {
+        curveType: document.getElementById('line-curve-type').value,
+        pointSize: parseInt(document.getElementById('line-point-size').value) || 5,
+        lineWidth: parseInt(document.getElementById('line-width').value) || 3
+    };
+    
+    return {
+        type: 'line',
+        title: title,
+        hAxisTitle: hAxisTitle,
+        vAxisTitle: vAxisTitle,
+        dataArray: dataArray,
+        colorSettings: {
+            mode: 'series',
+            colors: series.map(s => s.color)
+        },
+        lineOptions: lineOptions
+    };
+}
+
+function validateChartData(chartData, chartType) {
+    if (!chartData.title || !chartData.title.trim()) {
+        showNotification('⚠️ Введите название диаграммы', 'warning');
+        return false;
+    }
+    
+    if (!chartData.dataArray || chartData.dataArray.length < 2) {
+        showNotification('⚠️ Добавьте данные для диаграммы', 'warning');
+        return false;
+    }
+    
+    var hasData = false;
+    for (var i = 1; i < chartData.dataArray.length; i++) {
+        var row = chartData.dataArray[i];
+        if (row.length > 1) {
+            hasData = true;
+            break;
+        }
+    }
+    
+    if (!hasData) {
+        showNotification('⚠️ Нет данных для отображения', 'warning');
+        return false;
+    }
+    
+    return true;
+}
+
+// ОТРИСОВКА ДИАГРАММ
+function drawChart(chartId, chartData) {
+    var container = createChartContainer(chartId, chartData);
+    
+    if (!container) return;
+    
+    var chartDiv = container.querySelector('.chart-content div:last-child');
+    var data = google.visualization.arrayToDataTable(chartData.dataArray);
+    
+    originalDataArrays[chartId] = JSON.parse(JSON.stringify(chartData.dataArray));
+    initializeLegendVisibilityState(chartId, chartData);
+    
+    var options = {
+        title: chartData.title,
+        titleTextStyle: { fontSize: 18, bold: true, color: '#333' },
+        animation: { duration: 1200, easing: 'out', startup: true },
+        backgroundColor: 'white',
+        width: '100%',
+        height: 500,
+        chartArea: { left: 80, top: 60, width: '80%', height: '75%' }
+    };
+    
+    if (chartData.colorSettings && chartData.colorSettings.colors) {
+        if (chartData.type === 'multi-column' || chartData.type === 'line' || chartData.type === 'pie') {
+            options.colors = chartData.colorSettings.colors;
+        }
+        else if ((chartData.type === 'column' || chartData.type === 'bar') && 
+                 chartData.colorSettings.mode === 'single') {
+            options.colors = chartData.colorSettings.colors;
+        }
+    }
+    
+    switch(chartData.type) {
+        case 'column':
+        case 'multi-column':
+            options.hAxis = { 
+                title: chartData.hAxisTitle || 'Категории',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            options.vAxis = { 
+                title: chartData.vAxisTitle || 'Значения',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            break;
+        case 'bar':
+            options.hAxis = { 
+                title: chartData.vAxisTitle || 'Значения',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            options.vAxis = { 
+                title: chartData.hAxisTitle || 'Категории',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            break;
+        case 'pie':
+            options.pieHole = 0.4;
+            options.pieSliceText = 'percentage';
+            break;
+        case 'line':
+            options.hAxis = { 
+                title: chartData.hAxisTitle || 'Период',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            options.vAxis = { 
+                title: chartData.vAxisTitle || 'Значения',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            if (chartData.lineOptions) {
+                options.pointSize = chartData.lineOptions.pointSize || 5;
+                options.lineWidth = chartData.lineOptions.lineWidth || 3;
+                options.curveType = chartData.lineOptions.curveType || 'function';
+            }
+            break;
+    }
+    
+    var chart;
+    switch(chartData.type) {
+        case 'column':
+        case 'multi-column':
+            chart = new google.visualization.ColumnChart(chartDiv);
+            break;
+        case 'bar':
+            chart = new google.visualization.BarChart(chartDiv);
+            break;
+        case 'pie':
+            chart = new google.visualization.PieChart(chartDiv);
+            break;
+        case 'line':
+            chart = new google.visualization.LineChart(chartDiv);
+            break;
+    }
+    
+    chart.draw(data, options);
+    chartInstances[chartId] = chart;
+    
+    createInteractiveLegend(chartId, chartData);
+}
+
+function initializeLegendVisibilityState(chartId, chartData) {
+    legendVisibilityStates[chartId] = {};
+    
+    if (chartData.type === 'multi-column' || chartData.type === 'line') {
+        for (var i = 1; i < chartData.dataArray[0].length; i++) {
+            legendVisibilityStates[chartId][i] = true;
+        }
+    } else {
+        for (var i = 1; i < chartData.dataArray.length; i++) {
+            legendVisibilityStates[chartId][i] = true;
+        }
+    }
+}
+
+function createChartContainer(chartId, chartData) {
+    var chartsList = document.getElementById('charts-list');
+    
+    var placeholder = chartsList.querySelector('div[style*="text-align: center"]');
+    if (placeholder) {
+        placeholder.remove();
+    }
+    
+    var existingContainer = document.getElementById('container-' + chartId);
+    if (existingContainer) {
+        existingContainer.remove();
+    }
+    
+    var chartWrapper = document.createElement('div');
+    chartWrapper.className = 'chart-wrapper';
+    chartWrapper.id = 'container-' + chartId;
+    
+    var chartHeader = document.createElement('div');
+    chartHeader.className = 'chart-header';
+    
+    var chartTitle = document.createElement('h3');
+    chartTitle.className = 'chart-title';
+    chartTitle.textContent = chartData.title;
+    
+    var chartControls = document.createElement('div');
+    chartControls.className = 'chart-controls';
+    
+    chartControls.innerHTML = `
+        <button class="control-btn edit-btn" onclick="editChart('${chartId}')">✏️ Редактировать</button>
+        <button class="control-btn export-chart-btn" onclick="exportChartAsImage('${chartId}')">📸 PNG</button>
+        <button class="control-btn export-html-btn" onclick="exportChartAsHTML('${chartId}')">📄 HTML</button>
+        <button class="control-btn delete-btn" onclick="deleteChart('${chartId}')">🗑️ Удалить</button>
+    `;
+    
+    chartHeader.appendChild(chartTitle);
+    chartHeader.appendChild(chartControls);
+    
+    var chartContent = document.createElement('div');
+    chartContent.className = 'chart-content';
+    
+    var chartDiv = document.createElement('div');
+    chartDiv.style.width = '100%';
+    chartDiv.style.height = '500px';
+    
+    chartContent.appendChild(chartDiv);
+    chartWrapper.appendChild(chartHeader);
+    chartWrapper.appendChild(chartContent);
+    
+    chartsList.appendChild(chartWrapper);
+    
+    return chartWrapper;
+}
+
+function createInteractiveLegend(chartId, chartData) {
+    var container = document.getElementById('container-' + chartId);
+    var chartContent = container.querySelector('.chart-content');
+    
+    var existingLegend = chartContent.querySelector('.interactive-legend');
+    if (existingLegend) {
+        existingLegend.remove();
+    }
+    
+    var legend = document.createElement('div');
+    legend.className = 'interactive-legend';
+    
+    var legendItems = document.createElement('div');
+    legendItems.className = 'legend-items';
+    
+    var colors = chartData.colorSettings.colors || brightColors;
+    
+    if (chartData.type === 'multi-column' || chartData.type === 'line') {
+        legend.innerHTML = '<div class="legend-title">🎛️ Интерактивная легенда (клик для скрытия/показа серий)</div>';
+        
+        var headers = chartData.dataArray[0].slice(1);
+        
+        headers.forEach(function(header, index) {
+            var legendItem = document.createElement('div');
+            legendItem.className = 'legend-item active';
+            legendItem.dataset.itemIndex = index + 1;
+            legendItem.dataset.itemType = 'series';
+            
+            var colorBox = document.createElement('div');
+            colorBox.className = 'legend-color-box';
+            colorBox.style.backgroundColor = colors[index] || brightColors[index % brightColors.length];
+            
+            var label = document.createElement('span');
+            label.className = 'legend-label';
+            label.textContent = header;
+            
+            legendItem.appendChild(colorBox);
+            legendItem.appendChild(label);
+            
+            legendItem.addEventListener('click', function() {
+                toggleLegendItem(chartId, parseInt(this.dataset.itemIndex), this.dataset.itemType);
+            });
+            
+            legendItems.appendChild(legendItem);
+        });
+    } else {
+        legend.innerHTML = '<div class="legend-title">🎛️ Интерактивная легенда (клик для скрытия/показа элементов)</div>';
+        
+        for (var i = 1; i < chartData.dataArray.length; i++) {
+            var row = chartData.dataArray[i];
+            var legendItem = document.createElement('div');
+            legendItem.className = 'legend-item active';
+            legendItem.dataset.itemIndex = i;
+            legendItem.dataset.itemType = 'data';
+            
+            var colorBox = document.createElement('div');
+            colorBox.className = 'legend-color-box';
+            
+            var color;
+            if (chartData.colorSettings.mode === 'individual') {
+                color = colors[i-1] || brightColors[(i-1) % brightColors.length];
+            } else {
+                color = colors[0] || brightColors[0];
+            }
+            colorBox.style.backgroundColor = color;
+            
+            var label = document.createElement('span');
+            label.className = 'legend-label';
+            label.textContent = row[0];
+            
+            legendItem.appendChild(colorBox);
+            legendItem.appendChild(label);
+            
+            legendItem.addEventListener('click', function() {
+                toggleLegendItem(chartId, parseInt(this.dataset.itemIndex), this.dataset.itemType);
+            });
+            
+            legendItems.appendChild(legendItem);
+        }
+    }
+    
+    var legendReset = document.createElement('div');
+    legendReset.className = 'legend-reset';
+    legendReset.innerHTML = '<button class="legend-reset-btn" onclick="resetLegendVisibility(\'' + chartId + '\')">🔄 Показать все</button>';
+    
+    legend.appendChild(legendItems);
+    legend.appendChild(legendReset);
+    
+    chartContent.insertBefore(legend, chartContent.firstChild);
+}
+
+function toggleLegendItem(chartId, itemIndex, itemType) {
+    var container = document.getElementById('container-' + chartId);
+    var legendItem = container.querySelector(`[data-item-index="${itemIndex}"][data-item-type="${itemType}"]`);
+    var resetBtn = container.querySelector('.legend-reset-btn');
+    
+    var currentState = legendVisibilityStates[chartId][itemIndex];
+    legendVisibilityStates[chartId][itemIndex] = !currentState;
+    
+    if (legendVisibilityStates[chartId][itemIndex]) {
+        legendItem.classList.remove('faded');
+        legendItem.classList.add('active');
+    } else {
+        legendItem.classList.remove('active');
+        legendItem.classList.add('faded');
+    }
+    
+    redrawChartWithVisibilityStates(chartId);
+    
+    var hasHiddenItems = false;
+    for (var index in legendVisibilityStates[chartId]) {
+        if (!legendVisibilityStates[chartId][index]) {
+            hasHiddenItems = true;
+            break;
+        }
+    }
+    
+    if (hasHiddenItems) {
+        resetBtn.classList.add('show');
+    } else {
+        resetBtn.classList.remove('show');
+    }
+}
+
+function resetLegendVisibility(chartId) {
+    var container = document.getElementById('container-' + chartId);
+    var legendItems = container.querySelectorAll('.legend-item');
+    var resetBtn = container.querySelector('.legend-reset-btn');
+    
+    for (var index in legendVisibilityStates[chartId]) {
+        legendVisibilityStates[chartId][index] = true;
+    }
+    
+    legendItems.forEach(function(item) {
+        item.classList.remove('faded');
+        item.classList.add('active');
+    });
+    
+    resetBtn.classList.remove('show');
+    redrawChartWithVisibilityStates(chartId);
+}
+
+function redrawChartWithVisibilityStates(chartId) {
+    var chartData = chartsData[chartId];
+    var originalData = originalDataArrays[chartId];
+    var visibilityStates = legendVisibilityStates[chartId];
+    
+    var newDataArray, newColors;
+    
+    if (chartData.type === 'multi-column' || chartData.type === 'line') {
+        newDataArray = [];
+        newColors = [];
+        
+        var newHeaders = [originalData[0][0]];
+        for (var i = 1; i < originalData[0].length; i++) {
+            if (visibilityStates[i]) {
+                newHeaders.push(originalData[0][i]);
+                newColors.push(chartData.colorSettings.colors[i-1]);
+            }
+        }
+        newDataArray.push(newHeaders);
+        
+        for (var i = 1; i < originalData.length; i++) {
+            var newRow = [originalData[i][0]];
+            for (var j = 1; j < originalData[i].length; j++) {
+                if (visibilityStates[j]) {
+                    newRow.push(originalData[i][j]);
+                }
+            }
+            newDataArray.push(newRow);
+        }
+    } else {
+        newDataArray = [originalData[0]];
+        newColors = [];
+        
+        for (var i = 1; i < originalData.length; i++) {
+            if (visibilityStates[i]) {
+                newDataArray.push(originalData[i]);
+                if (chartData.colorSettings.colors) {
+                    newColors.push(chartData.colorSettings.colors[i-1]);
+                }
+            }
+        }
+    }
+    
+    redrawChartWithData(chartId, newDataArray, newColors);
+}
+
+function redrawChartWithData(chartId, dataArray, colors) {
+    var chartData = chartsData[chartId];
+    var container = document.getElementById('container-' + chartId);
+    var chartDiv = container.querySelector('.chart-content div:last-child');
+    
+    var data = google.visualization.arrayToDataTable(dataArray);
+    
+    var options = {
+        title: chartData.title,
+        titleTextStyle: { fontSize: 18, bold: true, color: '#333' },
+        animation: { duration: 500, easing: 'out' },
+        backgroundColor: 'white',
+        width: '100%',
+        height: 500,
+        chartArea: { left: 80, top: 60, width: '80%', height: '75%' },
+        colors: colors
+    };
+    
+    switch(chartData.type) {
+        case 'column':
+        case 'multi-column':
+            options.hAxis = { 
+                title: chartData.hAxisTitle || 'Категории',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            options.vAxis = { 
+                title: chartData.vAxisTitle || 'Значения',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            break;
+        case 'bar':
+            options.hAxis = { 
+                title: chartData.vAxisTitle || 'Значения',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            options.vAxis = { 
+                title: chartData.hAxisTitle || 'Категории',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            break;
+        case 'pie':
+            options.pieHole = 0.4;
+            options.pieSliceText = 'percentage';
+            break;
+        case 'line':
+            options.hAxis = { 
+                title: chartData.hAxisTitle || 'Период',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            options.vAxis = { 
+                title: chartData.vAxisTitle || 'Значения',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            if (chartData.lineOptions) {
+                options.pointSize = chartData.lineOptions.pointSize || 5;
+                options.lineWidth = chartData.lineOptions.lineWidth || 3;
+                options.curveType = chartData.lineOptions.curveType || 'function';
+            }
+            break;
+    }
+    
+    var chart = chartInstances[chartId];
+    chart.draw(data, options);
+}
+
+// ФУНКЦИИ РЕДАКТИРОВАНИЯ
+function editChart(chartId) {
+    if (editingMode) {
+        showNotification('⚠️ Завершите текущее редактирование', 'warning');
+        return;
+    }
+    
+    var chartData = chartsData[chartId];
+    if (!chartData) return;
+    
+    editingMode = true;
+    editingChartId = chartId;
+    
+    var chartTypeInput = document.querySelector(`input[name="chartType"][value="${chartData.type}"]`);
+    if (chartTypeInput) {
+        chartTypeInput.checked = true;
+        showForm(chartData.type);
+    }
+    
+    fillFormWithChartData(chartData);
+    
+    var indicator = document.getElementById(chartData.type + '-editing-indicator');
+    if (indicator) {
+        indicator.classList.add('show');
+        indicator.querySelector('.editing-chart-title').textContent = chartData.title;
+    }
+    
+    var submitBtn = document.getElementById(chartData.type + '-submit-btn');
+    var cancelBtn = document.getElementById(chartData.type + '-cancel-btn');
+    
+    if (submitBtn) {
+        submitBtn.textContent = '💾 Сохранить изменения';
+        submitBtn.classList.add('editing');
+    }
+    
+    if (cancelBtn) {
+        cancelBtn.classList.add('show');
+    }
+    
+    document.querySelector('#' + chartData.type + '-form').scrollIntoView({ behavior: 'smooth' });
+    showNotification('✏️ Режим редактирования активирован');
+}
+
+function fillFormWithChartData(chartData) {
+    switch(chartData.type) {
+        case 'column':
+            fillColumnFormData(chartData);
+            break;
+        case 'multi-column':
+            fillMultiColumnFormData(chartData);
+            break;
+        case 'bar':
+            fillBarFormData(chartData);
+            break;
+        case 'pie':
+            fillPieFormData(chartData);
+            break;
+        case 'line':
+            fillLineFormData(chartData);
+            break;
+    }
+}
+
+function fillColumnFormData(chartData) {
+    document.getElementById('column-title').value = chartData.title;
+    document.getElementById('column-haxis').value = chartData.hAxisTitle || '';
+    document.getElementById('column-vaxis').value = chartData.vAxisTitle || '';
+    
+    var container = document.getElementById('column-data-container');
+    container.innerHTML = '';
+    
+    var colorMode = chartData.colorSettings.mode || 'individual';
+    var hasStyleColumn = chartData.dataArray[0].length > 2;
+    
+    if (colorMode === 'single') {
+        document.getElementById('column-color-single').checked = true;
+        updateColorMode('column', 'single');
+        if (chartData.colorSettings.colors[0]) {
+            document.getElementById('column-main-color').value = chartData.colorSettings.colors[0];
+        }
+    } else {
+        document.getElementById('column-color-individual').checked = true;
+        updateColorMode('column', 'individual');
+    }
+    
+    for (var i = 1; i < chartData.dataArray.length; i++) {
+        var row = chartData.dataArray[i];
+        var color;
+        
+        if (hasStyleColumn && row[2]) {
+            color = row[2].replace('color: ', '');
+        } else {
+            color = chartData.colorSettings.colors[i-1] || brightColors[i-1];
+        }
+        
+        var dataRow = document.createElement('div');
+        dataRow.className = 'data-row';
+        dataRow.innerHTML = `
+            <input type="text" value="${row[0]}" placeholder="Название элемента">
+            <input type="number" value="${row[1]}" step="0.01" placeholder="Значение">
+            <input type="color" value="${color}" class="individual-color">
+            <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+        `;
+        container.appendChild(dataRow);
+    }
+}
+
+function fillMultiColumnFormData(chartData) {
+    document.getElementById('multi-column-title').value = chartData.title;
+    document.getElementById('multi-column-haxis').value = chartData.hAxisTitle || '';
+    document.getElementById('multi-column-vaxis').value = chartData.vAxisTitle || '';
+    
+    var categoriesContainer = document.getElementById('multi-column-categories-container');
+    categoriesContainer.innerHTML = '';
+    
+    var categories = [];
+    for (var i = 1; i < chartData.dataArray.length; i++) {
+        categories.push(chartData.dataArray[i][0]);
+    }
+    
+    categories.forEach(function(category) {
+        var categoryRow = document.createElement('div');
+        categoryRow.className = 'category-data-row';
+        categoryRow.innerHTML = `
+            <input type="text" class="category-input" value="${category}" placeholder="Название категории">
+            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesCategory(this, 'multi-column')">🗑️</button>
+        `;
+        categoriesContainer.appendChild(categoryRow);
+    });
+    
+    var seriesContainer = document.getElementById('multi-column-series-container');
+    seriesContainer.innerHTML = '';
+    
+    var seriesNames = chartData.dataArray[0].slice(1);
+    var colors = chartData.colorSettings.colors || brightColors;
+    
+    seriesNames.forEach(function(seriesName, seriesIndex) {
+        var seriesRow = document.createElement('div');
+        seriesRow.className = 'series-row';
+        
+        var valuesHTML = '';
+        categories.forEach(function(category, categoryIndex) {
+            var value = chartData.dataArray[categoryIndex + 1][seriesIndex + 1] || 0;
+            valuesHTML += `
+                <div class="value-input-group">
+                    <div class="category-label">${category}</div>
+                    <input type="number" class="series-value-input" value="${value}" step="0.01" placeholder="Значение">
+                </div>
+            `;
+        });
+        
+        seriesRow.innerHTML = `
+            <div class="series-header">
+                <input type="text" class="series-name-input" value="${seriesName}" placeholder="Название серии">
+                <input type="color" class="series-color-input" value="${colors[seriesIndex] || brightColors[seriesIndex]}">
+                <button type="button" class="remove-row-btn" onclick="removeMultiSeriesRow(this, 'multi-column')">🗑️</button>
+            </div>
+            <div class="series-values-container">
+                ${valuesHTML}
+            </div>
+        `;
+        
+        seriesContainer.appendChild(seriesRow);
+    });
+}
+
+function fillBarFormData(chartData) {
+    document.getElementById('bar-title').value = chartData.title;
+    document.getElementById('bar-haxis').value = chartData.hAxisTitle || '';
+    document.getElementById('bar-vaxis').value = chartData.vAxisTitle || '';
+    
+    var container = document.getElementById('bar-data-container');
+    container.innerHTML = '';
+    
+    var colorMode = chartData.colorSettings.mode || 'individual';
+    var hasStyleColumn = chartData.dataArray[0].length > 2;
+    
+    if (colorMode === 'single') {
+        document.getElementById('bar-color-single').checked = true;
+        updateColorMode('bar', 'single');
+        if (chartData.colorSettings.colors[0]) {
+            document.getElementById('bar-main-color').value = chartData.colorSettings.colors[0];
+        }
+    } else {
+        document.getElementById('bar-color-individual').checked = true;
+        updateColorMode('bar', 'individual');
+    }
+    
+    for (var i = 1; i < chartData.dataArray.length; i++) {
+        var row = chartData.dataArray[i];
+        var color;
+        
+        if (hasStyleColumn && row[2]) {
+            color = row[2].replace('color: ', '');
+        } else {
+            color = chartData.colorSettings.colors[i-1] || brightColors[i-1];
+        }
+        
+        var dataRow = document.createElement('div');
+        dataRow.className = 'data-row';
+        dataRow.innerHTML = `
+            <input type="text" value="${row[0]}" placeholder="Название элемента">
+            <input type="number" value="${row[1]}" step="0.01" placeholder="Значение">
+            <input type="color" value="${color}" class="individual-color">
+            <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+        `;
+        container.appendChild(dataRow);
+    }
+}
+
+function fillPieFormData(chartData) {
+    document.getElementById('pie-title').value = chartData.title;
+    
+    var container = document.getElementById('pie-data-container');
+    container.innerHTML = '';
+    
+    for (var i = 1; i < chartData.dataArray.length; i++) {
+        var row = chartData.dataArray[i];
+        var color = chartData.colorSettings.colors[i-1] || brightColors[i-1];
+        
+        var dataRow = document.createElement('div');
+        dataRow.className = 'data-row';
+        dataRow.innerHTML = `
+            <input type="text" value="${row[0]}" placeholder="Название сегмента">
+            <input type="number" value="${row[1]}" step="0.1" placeholder="Значение">
+            <input type="color" value="${color}" class="individual-color">
+            <button type="button" class="remove-row-btn" onclick="removeDataRow(this)">🗑️</button>
+        `;
+        container.appendChild(dataRow);
+    }
+}
+
+function fillLineFormData(chartData) {
+    document.getElementById('line-title').value = chartData.title;
+    document.getElementById('line-haxis').value = chartData.hAxisTitle || '';
+    document.getElementById('line-vaxis').value = chartData.vAxisTitle || '';
+    
+    if (chartData.lineOptions) {
+        document.getElementById('line-curve-type').value = chartData.lineOptions.curveType || 'function';
+        document.getElementById('line-point-size').value = chartData.lineOptions.pointSize || 5;
+        document.getElementById('line-width').value = chartData.lineOptions.lineWidth || 3;
+    }
+    
+    var categoriesContainer = document.getElementById('line-categories-container');
+    categoriesContainer.innerHTML = '';
+    
+    var categories = [];
+    for (var i = 1; i < chartData.dataArray.length; i++) {
+        categories.push(chartData.dataArray[i][0]);
+    }
+    
+    categories.forEach(function(category) {
+        var categoryRow = document.createElement('div');
+        categoryRow.className = 'category-data-row';
+        categoryRow.innerHTML = `
+            <input type="text" class="category-input" value="${category}" placeholder="Название периода">
+            <button type="button" class="remove-row-btn" onclick="removeMultiSeriesCategory(this, 'line')">🗑️</button>
+        `;
+        categoriesContainer.appendChild(categoryRow);
+    });
+    
+    var seriesContainer = document.getElementById('line-series-container');
+    seriesContainer.innerHTML = '';
+    
+    var seriesNames = chartData.dataArray[0].slice(1);
+    var colors = chartData.colorSettings.colors || brightColors;
+    
+    seriesNames.forEach(function(seriesName, seriesIndex) {
+        var seriesRow = document.createElement('div');
+        seriesRow.className = 'series-row';
+        
+        var valuesHTML = '';
+        categories.forEach(function(category, categoryIndex) {
+            var value = chartData.dataArray[categoryIndex + 1][seriesIndex + 1] || 0;
+            valuesHTML += `
+                <div class="value-input-group">
+                    <div class="category-label">${category}</div>
+                    <input type="number" class="series-value-input" value="${value}" step="0.01" placeholder="Значение">
+                </div>
+            `;
+        });
+        
+        seriesRow.innerHTML = `
+            <div class="series-header">
+                <input type="text" class="series-name-input" value="${seriesName}" placeholder="Название линии">
+                <input type="color" class="series-color-input" value="${colors[seriesIndex] || brightColors[seriesIndex]}">
+                <button type="button" class="remove-row-btn" onclick="removeMultiSeriesRow(this, 'line')">🗑️</button>
+            </div>
+            <div class="series-values-container">
+                ${valuesHTML}
+            </div>
+        `;
+        
+        seriesContainer.appendChild(seriesRow);
+    });
+}
+
+function cancelEdit() {
+    if (!editingMode) return;
+    
+    exitEditingMode();
+    showNotification('❌ Редактирование отменено');
+}
+
+function exitEditingMode() {
+    editingMode = false;
+    var chartType = chartsData[editingChartId].type;
+    editingChartId = null;
+    
+    var indicator = document.getElementById(chartType + '-editing-indicator');
+    if (indicator) {
+        indicator.classList.remove('show');
+    }
+    
+    var submitBtn = document.getElementById(chartType + '-submit-btn');
+    var cancelBtn = document.getElementById(chartType + '-cancel-btn');
+    
+    if (submitBtn) {
+        submitBtn.textContent = '🚀 Создать ' + getChartTypeName(chartType);
+        submitBtn.classList.remove('editing');
+    }
+    
+    if (cancelBtn) {
+        cancelBtn.classList.remove('show');
+    }
+    
+    resetForm(chartType);
+}
+
+function getChartTypeName(type) {
+    switch(type) {
+        case 'column': return 'столбчатую диаграмму';
+        case 'multi-column': return 'многосерийную диаграмму';
+        case 'bar': return 'горизонтальную диаграмму';
+        case 'pie': return 'круговую диаграмму';
+        case 'line': return 'линейную диаграмму';
+        default: return 'диаграмму';
+    }
+}
+
+// ФУНКЦИИ ЭКСПОРТА И УПРАВЛЕНИЯ
+function deleteChart(chartId) {
+    if (confirm('Удалить эту диаграмму?')) {
+        var container = document.getElementById('container-' + chartId);
+        if (container) {
+            container.remove();
+        }
+        
+        delete chartsData[chartId];
+        delete chartInstances[chartId];
+        delete chartVersions[chartId];
+        delete originalDataArrays[chartId];
+        delete legendVisibilityStates[chartId];
+        
+        updateChartsCount();
+        
+        var chartsList = document.getElementById('charts-list');
+        if (Object.keys(chartsData).length === 0) {
+            chartsList.innerHTML = '<div style="text-align: center; color: #666; margin: 60px 0; font-size: 18px; padding: 40px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 15px; border: 2px dashed #dee2e6;">🎯 <strong>Диаграммы будут появляться здесь</strong><br><small style="font-size: 14px; margin-top: 10px; display: block;">Выберите тип диаграммы выше и заполните данные</small></div>';
+        }
+        
+        showNotification('🗑️ Диаграмма удалена');
+    }
+}
+
+function clearAllCharts(showConfirm = true) {
+    if (showConfirm && !confirm('Удалить все диаграммы?')) {
+        return;
+    }
+    
+    chartsData = {};
+    chartInstances = {};
+    chartVersions = {};
+    originalDataArrays = {};
+    legendVisibilityStates = {};
+    chartCounter = 0;
+    
+    var chartsList = document.getElementById('charts-list');
+    chartsList.innerHTML = '<div style="text-align: center; color: #666; margin: 60px 0; font-size: 18px; padding: 40px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 15px; border: 2px dashed #dee2e6;">🎯 <strong>Диаграммы будут появляться здесь</strong><br><small style="font-size: 14px; margin-top: 10px; display: block;">Выберите тип диаграммы выше и заполните данные</small></div>';
+    
+    updateChartsCount();
+    
+    if (showConfirm) {
+        showNotification('🧹 Все диаграммы удалены');
+    }
+}
+
+function resetForm(chartType) {
+    var chartTypeInputs = document.querySelectorAll('input[name="chartType"]');
+    chartTypeInputs.forEach(function(input) {
+        input.checked = false;
+    });
+    
+    var forms = document.querySelectorAll('.form-container');
+    forms.forEach(function(form) {
+        form.classList.remove('active');
+    });
+    
+    document.getElementById('chart-selector').scrollIntoView({ behavior: 'smooth' });
+}
+
+function updateChartsCount() {
+    document.getElementById('charts-count').textContent = Object.keys(chartsData).length;
+}
+
+function exportChartAsImage(chartId) {
+    var chart = chartInstances[chartId];
+    var chartData = chartsData[chartId];
+    
+    if (chart && chart.getImageURI) {
+        var uri = chart.getImageURI();
+        
+        var link = document.createElement('a');
+        link.href = uri;
+        link.download = (chartData.title || 'chart') + '.png';
+        link.click();
+        
+        showNotification('📸 Диаграмма экспортирована как PNG');
+    } else {
+        showNotification('❌ Экспорт изображения недоступен', 'error');
+    }
+}
+
+function exportChartAsHTML(chartId) {
+    var chartData = chartsData[chartId];
+    
+    var html = '<!DOCTYPE html>\n';
+    html += '<html lang="ru">\n';
+    html += '<head>\n';
+    html += '    <meta charset="UTF-8">\n';
+    html += '    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n';
+    html += '    <title>' + chartData.title + '</title>\n';
+    html += '    <script src="https://www.gstatic.com/charts/loader.js"><\/script>\n';
+    html += '</head>\n';
+    html += '<body style="font-family: Arial, sans-serif; padding: 20px;">\n';
+    html += '    <div id="chart-container" style="width: 100%; height: 500px;"></div>\n';
+    html += '    \n';
+    html += '    <script>\n';
+    html += '        google.charts.load(\'current\', {packages: [\'corechart\']});\n';
+    html += '        google.charts.setOnLoadCallback(drawChart);\n';
+    html += '        \n';
+    html += '        function drawChart() {\n';
+    html += '            var data = google.visualization.arrayToDataTable(' + JSON.stringify(chartData.dataArray) + ');\n';
+    html += '            \n';
+    html += '            var options = {\n';
+    html += '                title: \'' + chartData.title.replace(/'/g, "\\'") + '\',\n';
+    html += '                titleTextStyle: { fontSize: 18, bold: true, color: \'#333\' },\n';
+    html += '                backgroundColor: \'white\',\n';
+    html += '                width: \'100%\',\n';
+    html += '                height: 500,\n';
+    html += '                chartArea: { left: 80, top: 60, width: \'80%\', height: \'75%\' }\n';
+    html += '            };\n';
+    html += '            \n';
+    html += getChartSpecificOptionsString(chartData);
+    html += '            \n';
+    html += '            var chart = new google.visualization.' + getGoogleChartType(chartData.type) + '(document.getElementById(\'chart-container\'));\n';
+    html += '            chart.draw(data, options);\n';
+    html += '        }\n';
+    html += '    <\/script>\n';
+    html += '</body>\n';
+    html += '</html>';
+    
+    var blob = new Blob([html], { type: 'text/html' });
+    var url = URL.createObjectURL(blob);
+    
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = (chartData.title || 'chart') + '.html';
+    link.click();
+    
+    URL.revokeObjectURL(url);
+    showNotification('📄 Диаграмма экспортирована как HTML');
+}
+
+function getChartSpecificOptionsString(chartData) {
+    switch(chartData.type) {
+        case 'column':
+        case 'multi-column':
+            return `
+            options.hAxis = { title: '${(chartData.hAxisTitle || 'Категории').replace(/'/g, "\\'")}' };
+            options.vAxis = { title: '${(chartData.vAxisTitle || 'Значения').replace(/'/g, "\\'")}' };
+            ${chartData.colorSettings.mode !== 'individual' ? 'options.colors = ' + JSON.stringify(chartData.colorSettings.colors) + ';' : ''}`;
+        case 'bar':
+            return `
+            options.hAxis = { title: '${(chartData.vAxisTitle || 'Значения').replace(/'/g, "\\'")}' };
+            options.vAxis = { title: '${(chartData.hAxisTitle || 'Категории').replace(/'/g, "\\'")}' };
+            ${chartData.colorSettings.mode !== 'individual' ? 'options.colors = ' + JSON.stringify(chartData.colorSettings.colors) + ';' : ''}`;
+        case 'pie':
+            return `
+            options.pieHole = 0.4;
+            options.pieSliceText = 'percentage';
+            options.colors = ${JSON.stringify(chartData.colorSettings.colors)};`;
+        case 'line':
+            return `
+            options.hAxis = { title: '${(chartData.hAxisTitle || 'Период').replace(/'/g, "\\'")}' };
+            options.vAxis = { title: '${(chartData.vAxisTitle || 'Значения').replace(/'/g, "\\'")}' };
+            options.colors = ${JSON.stringify(chartData.colorSettings.colors)};
+            options.pointSize = ${chartData.lineOptions?.pointSize || 5};
+            options.lineWidth = ${chartData.lineOptions?.lineWidth || 3};
+            options.curveType = '${chartData.lineOptions?.curveType || 'function'}';`;
+        default:
+            return '';
+    }
+}
+
+function getGoogleChartType(type) {
+    switch(type) {
+        case 'column':
+        case 'multi-column':
+            return 'ColumnChart';
+        case 'bar':
+            return 'BarChart';
+        case 'pie':
+            return 'PieChart';
+        case 'line':
+            return 'LineChart';
+        default:
+            return 'ColumnChart';
+    }
+}
+
+// МОДАЛЬНОЕ ОКНО ЭКСПОРТА
+function showExportModal() {
+    if (Object.keys(chartsData).length === 0) {
+        showNotification('⚠️ Нет диаграмм для экспорта', 'warning');
+        return;
+    }
+    
+    document.getElementById('export-modal').style.display = 'block';
+}
+
+function closeExportModal() {
+    document.getElementById('export-modal').style.display = 'none';
+}
+
+function exportAllAsJSON() {
+    var projectData = {
+        version: '4.8-gallery-with-filter',
+        timestamp: new Date().toISOString(),
+        chartCounter: chartCounter,
+        charts: chartsData,
+        chartVersions: chartVersions
+    };
+    
+    var json = JSON.stringify(projectData, null, 2);
+    var blob = new Blob([json], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'charts-project-' + new Date().toISOString().split('T')[0] + '.json';
+    link.click();
+    
+    URL.revokeObjectURL(url);
+    closeExportModal();
+    showNotification('💾 Страница экспортирована в JSON');
+}
+
+function exportAllAsCSV() {
+    var csv = '';
+    
+    Object.keys(chartsData).forEach(function(chartId) {
+        var chartData = chartsData[chartId];
+        csv += chartData.title + '\n';
+        
+        chartData.dataArray.forEach(function(row) {
+            var filteredRow = row.filter(function(cell, index) {
+                return !(typeof cell === 'object' && cell.role === 'style') && 
+                       !(typeof cell === 'string' && cell.startsWith('color:'));
+            });
+            csv += filteredRow.join(',') + '\n';
+        });
+        
+        csv += '\n';
+    });
+    
+    var blob = new Blob([csv], { type: 'text/csv' });
+    var url = URL.createObjectURL(blob);
+    
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'charts-data-' + new Date().toISOString().split('T')[0] + '.csv';
+    link.click();
+    
+    URL.revokeObjectURL(url);
+    closeExportModal();
+    showNotification('📋 Данные экспортированы в CSV');
+}
+
+function exportAsText() {
+    var report = '📊 ОТЧЕТ ПО ДИАГРАММАМ\n';
+    report += '═══════════════════════════════════\n\n';
+    report += 'Дата создания: ' + new Date().toLocaleString('ru-RU') + '\n';
+    report += 'Количество диаграмм: ' + Object.keys(chartsData).length + '\n\n';
+    
+    Object.keys(chartsData).forEach(function(chartId, index) {
+        var chartData = chartsData[chartId];
+        
+        report += `${index + 1}. ${chartData.title}\n`;
+        report += '─'.repeat(50) + '\n';
+        report += `Тип: ${getChartTypeName(chartData.type)}\n`;
+        
+        if (chartData.hAxisTitle) report += `Ось X: ${chartData.hAxisTitle}\n`;
+        if (chartData.vAxisTitle) report += `Ось Y: ${chartData.vAxisTitle}\n`;
+        
+        report += '\nДанные:\n';
+        chartData.dataArray.forEach(function(row, rowIndex) {
+            var filteredRow = row.filter(function(cell) {
+                return !(typeof cell === 'object' && cell.role === 'style') && 
+                       !(typeof cell === 'string' && cell.startsWith('color:'));
+            });
+            
+            if (rowIndex === 0) {
+                report += '  ' + filteredRow.join(' | ') + '\n';
+                report += '  ' + '─'.repeat(filteredRow.join(' | ').length) + '\n';
+            } else {
+                report += '  ' + filteredRow.join(' | ') + '\n';
+            }
+        });
+        
+        report += '\n';
+    });
+    
+    var blob = new Blob([report], { type: 'text/plain' });
+    var url = URL.createObjectURL(blob);
+    
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'charts-report-' + new Date().toISOString().split('T')[0] + '.txt';
+    link.click();
+    
+    URL.revokeObjectURL(url);
+    closeExportModal();
+    showNotification('📝 Отчет экспортирован в TXT');
+}
+
+function exportAllChartsAsHTML() {
+    var html = '<!DOCTYPE html>\n';
+    html += '<html lang="ru">\n';
+    html += '<head>\n';
+    html += '    <meta charset="UTF-8">\n';
+    html += '    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n';
+    html += '    <title>Коллекция диаграмм</title>\n';
+    html += '    <script src="https://www.gstatic.com/charts/loader.js"><\/script>\n';
+    html += '    <style>\n';
+    html += '        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }\n';
+    html += '        .container { max-width: 1200px; margin: 0 auto; }\n';
+    html += '        .header { text-align: center; margin-bottom: 40px; }\n';
+    html += '        .chart-wrapper { background: white; margin-bottom: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); overflow: hidden; }\n';
+    html += '        .chart-header { background: #f8f9fa; padding: 20px; border-bottom: 1px solid #dee2e6; }\n';
+    html += '        .chart-title { margin: 0; color: #495057; }\n';
+    html += '        .chart-content { padding: 20px; }\n';
+    html += '        .chart-div { width: 100%; height: 500px; }\n';
+    html += '    </style>\n';
+    html += '</head>\n';
+    html += '<body>\n';
+    html += '    <div class="container">\n';
+    html += '        <div class="header">\n';
+    html += '            <h1>📊 Коллекция диаграмм с фильтром страниц</h1>\n';
+    html += '            <p>Создано: ' + new Date().toLocaleString('ru-RU') + '</p>\n';
+    html += '        </div>\n';
+    
+    var chartScripts = '';
+    var drawChartCalls = '';
+    
+    Object.keys(chartsData).forEach(function(chartId, index) {
+        var chartData = chartsData[chartId];
+        
+        html += '        <div class="chart-wrapper">\n';
+        html += '            <div class="chart-header">\n';
+        html += '                <h3 class="chart-title">' + chartData.title + '</h3>\n';
+        html += '            </div>\n';
+        html += '            <div class="chart-content">\n';
+        html += '                <div id="chart-' + index + '" class="chart-div"></div>\n';
+        html += '            </div>\n';
+        html += '        </div>\n';
+        
+        chartScripts += '        function drawChart' + index + '() {\n';
+        chartScripts += '            var data = google.visualization.arrayToDataTable(' + JSON.stringify(chartData.dataArray) + ');\n';
+        chartScripts += '            \n';
+        chartScripts += '            var options = {\n';
+        chartScripts += '                title: \'' + chartData.title.replace(/'/g, "\\'") + '\',\n';
+        chartScripts += '                titleTextStyle: { fontSize: 18, bold: true, color: \'#333\' },\n';
+        chartScripts += '                backgroundColor: \'white\',\n';
+        chartScripts += '                width: \'100%\',\n';
+        chartScripts += '                height: 500,\n';
+        chartScripts += '                chartArea: { left: 80, top: 60, width: \'80%\', height: \'75%\' }\n';
+        chartScripts += '            };\n';
+        chartScripts += '            \n';
+        
+        switch(chartData.type) {
+            case 'column':
+            case 'multi-column':
+                chartScripts += '            options.hAxis = { title: \'' + (chartData.hAxisTitle || 'Категории').replace(/'/g, "\\'") + '\' };\n';
+                chartScripts += '            options.vAxis = { title: \'' + (chartData.vAxisTitle || 'Значения').replace(/'/g, "\\'") + '\' };\n';
+                if (chartData.colorSettings.mode !== 'individual') {
+                    chartScripts += '            options.colors = ' + JSON.stringify(chartData.colorSettings.colors) + ';\n';
+                }
+                break;
+            case 'bar':
+                chartScripts += '            options.hAxis = { title: \'' + (chartData.vAxisTitle || 'Значения').replace(/'/g, "\\'") + '\' };\n';
+                chartScripts += '            options.vAxis = { title: \'' + (chartData.hAxisTitle || 'Категории').replace(/'/g, "\\'") + '\' };\n';
+                if (chartData.colorSettings.mode !== 'individual') {
+                    chartScripts += '            options.colors = ' + JSON.stringify(chartData.colorSettings.colors) + ';\n';
+                }
+                break;
+            case 'pie':
+                chartScripts += '            options.pieHole = 0.4;\n';
+                chartScripts += '            options.pieSliceText = \'percentage\';\n';
+                chartScripts += '            options.colors = ' + JSON.stringify(chartData.colorSettings.colors) + ';\n';
+                break;
+            case 'line':
+                chartScripts += '            options.hAxis = { title: \'' + (chartData.hAxisTitle || 'Период').replace(/'/g, "\\'") + '\' };\n';
+                chartScripts += '            options.vAxis = { title: \'' + (chartData.vAxisTitle || 'Значения').replace(/'/g, "\\'") + '\' };\n';
+                chartScripts += '            options.colors = ' + JSON.stringify(chartData.colorSettings.colors) + ';\n';
+                if (chartData.lineOptions) {
+                    chartScripts += '            options.pointSize = ' + (chartData.lineOptions.pointSize || 5) + ';\n';
+                    chartScripts += '            options.lineWidth = ' + (chartData.lineOptions.lineWidth || 3) + ';\n';
+                    chartScripts += '            options.curveType = \'' + (chartData.lineOptions.curveType || 'function') + '\';\n';
+                }
+                break;
+        }
+        
+        chartScripts += '            \n';
+        chartScripts += '            var chart = new google.visualization.' + getGoogleChartType(chartData.type) + '(document.getElementById(\'chart-' + index + '\'));\n';
+        chartScripts += '            chart.draw(data, options);\n';
+        chartScripts += '        }\n';
+        chartScripts += '        \n';
+        
+        drawChartCalls += '            drawChart' + index + '();\n';
+    });
+    
+    html += '    </div>\n';
+    html += '    \n';
+    html += '    <script>\n';
+    html += '        google.charts.load(\'current\', {packages: [\'corechart\']});\n';
+    html += '        google.charts.setOnLoadCallback(function() {\n';
+    html += drawChartCalls;
+    html += '        });\n';
+    html += '        \n';
+    html += chartScripts;
+    html += '    <\/script>\n';
+    html += '</body>\n';
+    html += '</html>';
+    
+    var blob = new Blob([html], { type: 'text/html' });
+    var url = URL.createObjectURL(blob);
+    
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'charts-collection-' + new Date().toISOString().split('T')[0] + '.html';
+    link.click();
+    
+    URL.revokeObjectURL(url);
+    closeExportModal();
+    showNotification('📄 Коллекция экспортирована как HTML');
+}
+
+// Кнопка "наверх"
+function scrollToTop() {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+
+// Закрытие модального окна при клике вне его
+window.addEventListener('click', function(event) {
+    var modal = document.getElementById('export-modal');
+    if (event.target === modal) {
+        closeExportModal();
+    }
+});
+</script>
+
+<input type="file" id="load-project-input" accept=".json" style="display: none;">
+
+</body>
+</html>
+

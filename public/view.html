@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Просмотр диаграмм</title>
+    <script src="https://www.gstatic.com/charts/loader.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .meta-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid #dee2e6;
+            font-size: 0.9rem;
+            color: #495057;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .edit-notice {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #155724;
+        }
+
+        .chart-wrapper {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 2px solid #e9ecef;
+        }
+
+        .chart-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #495057;
+            margin: 0;
+        }
+
+        .chart-content {
+            padding: 20px;
+        }
+
+        .chart-div {
+            width: 100%;
+            height: 500px;
+        }
+
+        /* СТИЛИ ИНТЕРАКТИВНОЙ ЛЕГЕНДЫ */
+        .interactive-legend {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #dee2e6;
+        }
+
+        .legend-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+            user-select: none;
+        }
+
+        .legend-item:hover {
+            border-color: #007bff;
+            box-shadow: 0 2px 6px rgba(0, 123, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .legend-item.active {
+            border-color: #007bff;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f0f8ff 100%);
+            box-shadow: 0 3px 8px rgba(0, 123, 255, 0.3);
+        }
+
+        .legend-item.faded {
+            opacity: 0.4;
+            background: #f8f9fa;
+            border-color: #e9ecef;
+        }
+
+        .legend-color-box {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .legend-label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .legend-reset {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .legend-reset-btn {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .legend-reset-btn.show {
+            display: inline-block;
+        }
+
+        .legend-reset-btn:hover {
+            background: linear-gradient(135deg, #5a6268 0%, #343a40 100%);
+            transform: translateY(-1px);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: #6c757d;
+        }
+
+        .error {
+            text-align: center;
+            padding: 50px;
+            color: #dc3545;
+            background: #f8d7da;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+
+            .title {
+                font-size: 2rem;
+            }
+
+            .meta-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+            }
+
+            .legend-items {
+                flex-direction: column;
+            }
+
+            .legend-item {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">📊 Просмотр диаграмм</h1>
+            
+            <div id="project-info" class="meta-info" style="display: none;">
+                <div class="meta-item">
+                    <span class="meta-label">Автор:</span>
+                    <span id="project-author">-</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Создан:</span>
+                    <span id="project-created">-</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Обновлен:</span>
+                    <span id="project-updated">-</span>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <a href="/gallery" class="btn btn-secondary">💼 Комитеты и управления</a>
+                <a href="/constructor" class="btn btn-primary">🧩 Конструктор</a>
+                <a href="/login" class="btn btn-primary">🔐 Войти</a>
+                <button id="edit-btn" class="btn btn-success" style="display: none;" onclick="editProject()">✏️ Редактировать</button>
+            </div>
+
+            <div id="edit-notice" class="edit-notice" style="display: none;">
+                ✏️ Вы можете редактировать эту страницу
+            </div>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <div>Загрузка диаграмм...</div>
+        </div>
+
+        <div id="error" class="error" style="display: none;">
+            <h3>❌ Ошибка загрузки</h3>
+            <p id="error-message">Проект не найден или доступ запрещен</p>
+        </div>
+
+        <div id="charts-container">
+            <!-- Диаграммы загружаются здесь -->
+        </div>
+    </div>
+
+    <script>
+        let projectData = null;
+        let chartInstances = {};
+        let originalDataArrays = {};
+        let legendVisibilityStates = {};
+        let isGoogleChartsLoaded = false;
+
+        // Палитра ярких цветов
+        const brightColors = [
+            '#4285F4', '#34A853', '#FBBC04', '#EA4335', '#9C27B0',
+            '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA726', '#66BB6A',
+            '#EF5350', '#AB47BC', '#5C6BC0', '#42A5F5', '#26C6DA',
+            '#FFEE58', '#FF7043', '#8D6E63', '#78909C', '#F06292'
+        ];
+
+        // Загрузка Google Charts
+        google.charts.load('current', {packages: ['corechart']});
+        google.charts.setOnLoadCallback(function() {
+            isGoogleChartsLoaded = true;
+            console.log('Google Charts загружен');
+            loadProject();
+        });
+
+        // Получение ID проекта из URL
+        function getProjectId() {
+            const pathParts = window.location.pathname.split('/');
+            return pathParts[pathParts.length - 1];
+        }
+
+        // Загрузка проекта
+        async function loadProject() {
+            const projectId = getProjectId();
+            
+            if (!projectId || projectId === 'view') {
+                showError('Некорректный ID проекта');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/projects/${projectId}`);
+                
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        throw new Error('Проект не найден');
+                    } else if (response.status === 403) {
+                        throw new Error('Доступ к проекту запрещен');
+                    }
+                    throw new Error('Ошибка загрузки проекта');
+                }
+
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('Сервер вернул некорректные данные');
+                }
+
+                projectData = await response.json();
+                
+                // Обновляем информацию о проекте
+                updateProjectInfo();
+                
+                // Загружаем диаграммы
+                if (isGoogleChartsLoaded) {
+                    renderCharts();
+                }
+                
+            } catch (error) {
+                console.error('Ошибка загрузки проекта:', error);
+                showError(error.message);
+            }
+        }
+
+        // Обновление информации о проекте
+        function updateProjectInfo() {
+            if (!projectData) return;
+
+            document.title = `${projectData.title} - Просмотр диаграмм`;
+            document.querySelector('.title').textContent = projectData.title;
+            
+            document.getElementById('project-author').textContent = projectData.username;
+            document.getElementById('project-created').textContent = new Date(projectData.created_at).toLocaleDateString('ru-RU');
+            document.getElementById('project-updated').textContent = new Date(projectData.updated_at).toLocaleDateString('ru-RU');
+            
+            document.getElementById('project-info').style.display = 'flex';
+
+            // Показываем кнопку редактирования, если есть права
+            if (projectData.canEdit) {
+                document.getElementById('edit-btn').style.display = 'inline-flex';
+                document.getElementById('edit-notice').style.display = 'block';
+            }
+
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        // Отрисовка диаграмм
+        function renderCharts() {
+            if (!projectData || !projectData.chart_data || !projectData.chart_data.charts) {
+                showError('Нет данных для отображения диаграмм');
+                return;
+            }
+
+            const chartsContainer = document.getElementById('charts-container');
+            const charts = projectData.chart_data.charts;
+
+            if (Object.keys(charts).length === 0) {
+                chartsContainer.innerHTML = '<div class="error">📊 В этом проекте нет диаграмм</div>';
+                return;
+            }
+
+            chartsContainer.innerHTML = '';
+
+            Object.keys(charts).forEach((chartId, index) => {
+                const chartData = charts[chartId];
+                
+                // Создаем контейнер для диаграммы
+                const chartWrapper = document.createElement('div');
+                chartWrapper.className = 'chart-wrapper';
+                chartWrapper.id = `container-${chartId}`;
+                
+                const chartHeader = document.createElement('div');
+                chartHeader.className = 'chart-header';
+                
+                const chartTitle = document.createElement('h3');
+                chartTitle.className = 'chart-title';
+                chartTitle.textContent = chartData.title || `Диаграмма ${index + 1}`;
+                
+                chartHeader.appendChild(chartTitle);
+                
+                const chartContent = document.createElement('div');
+                chartContent.className = 'chart-content';
+                
+                const chartDiv = document.createElement('div');
+                chartDiv.className = 'chart-div';
+                chartDiv.id = `chart-${chartId}`;
+                
+                chartContent.appendChild(chartDiv);
+                chartWrapper.appendChild(chartHeader);
+                chartWrapper.appendChild(chartContent);
+                chartsContainer.appendChild(chartWrapper);
+
+                // Отрисовываем диаграмму
+                try {
+                    drawChart(chartId, chartData);
+                } catch (error) {
+                    console.error(`Ошибка отрисовки диаграммы ${chartId}:`, error);
+                    chartDiv.innerHTML = '<div class="error">❌ Ошибка отрисовки диаграммы</div>';
+                }
+            });
+        }
+
+        // Инициализация состояния видимости элементов легенды
+        function initializeLegendVisibilityState(chartId, chartData) {
+            legendVisibilityStates[chartId] = {};
+            
+            if (chartData.type === 'multi-column' || chartData.type === 'line') {
+                // Для многосерийных диаграмм - отслеживаем серии (столбцы заголовков, кроме первого)
+                for (var i = 1; i < chartData.dataArray[0].length; i++) {
+                    legendVisibilityStates[chartId][i] = true;
+                }
+            } else {
+                // Для простых диаграмм - отслеживаем строки данных
+                for (var i = 1; i < chartData.dataArray.length; i++) {
+                    legendVisibilityStates[chartId][i] = true;
+                }
+            }
+        }
+
+        // Отрисовка одной диаграммы
+        function drawChart(chartId, chartData) {
+    const container = document.getElementById(`chart-${chartId}`);
+    if (!container) return;
+
+    // Сохраняем оригинальные данные для интерактивности
+    originalDataArrays[chartId] = JSON.parse(JSON.stringify(chartData.dataArray));
+    
+    // Инициализируем состояние видимости элементов
+    initializeLegendVisibilityState(chartId, chartData);
+
+    // Подготавливаем данные с цветами для индивидуальных режимов
+    let processedDataArray = JSON.parse(JSON.stringify(chartData.dataArray));
+    
+    // Для столбчатых/горизонтальных диаграмм с индивидуальными цветами
+    if ((chartData.type === 'column' || chartData.type === 'bar') && 
+        chartData.colorSettings && chartData.colorSettings.mode === 'individual') {
+        processedDataArray = addColorsToData(processedDataArray, chartData.colorSettings.colors);
+    }
+
+    const data = google.visualization.arrayToDataTable(processedDataArray);
+    
+    // Настройки диаграммы
+    const options = {
+        title: chartData.title || 'Диаграмма',
+        titleTextStyle: { fontSize: 18, bold: true, color: '#333' },
+        animation: { duration: 1200, easing: 'out', startup: true },
+        backgroundColor: 'white',
+        width: '100%',
+        height: 500,
+        chartArea: { left: 80, top: 60, width: '80%', height: '75%' }
+    };
+
+    // Применяем цвета
+    applyColorsToOptions(options, chartData);
+
+    // Настройки для разных типов диаграмм
+    switch(chartData.type) {
+        case 'column':
+        case 'multi-column':
+            options.hAxis = { 
+                title: chartData.hAxisTitle || 'Категории',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            options.vAxis = { 
+                title: chartData.vAxisTitle || 'Значения',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            break;
+        case 'bar':
+            options.hAxis = { 
+                title: chartData.vAxisTitle || 'Значения',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            options.vAxis = { 
+                title: chartData.hAxisTitle || 'Категории',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            break;
+        case 'pie':
+            options.pieHole = 0.4;
+            options.pieSliceText = 'percentage';
+            break;
+        case 'line':
+            options.hAxis = { 
+                title: chartData.hAxisTitle || 'Период',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            options.vAxis = { 
+                title: chartData.vAxisTitle || 'Значения',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            if (chartData.lineOptions) {
+                options.pointSize = chartData.lineOptions.pointSize || 5;
+                options.lineWidth = chartData.lineOptions.lineWidth || 3;
+                options.curveType = chartData.lineOptions.curveType || 'function';
+            }
+            break;
+    }
+
+    // Создаем диаграмму
+    let chart;
+    switch(chartData.type) {
+        case 'column':
+        case 'multi-column':
+            chart = new google.visualization.ColumnChart(container);
+            break;
+        case 'bar':
+            chart = new google.visualization.BarChart(container);
+            break;
+        case 'pie':
+            chart = new google.visualization.PieChart(container);
+            break;
+        case 'line':
+            chart = new google.visualization.LineChart(container);
+            break;
+        default:
+            throw new Error('Неизвестный тип диаграммы: ' + chartData.type);
+    }
+
+    chart.draw(data, options);
+    chartInstances[`chart-${chartId}`] = chart;
+    
+    // Создаем интерактивную легенду
+    createInteractiveLegend(chartId, chartData);
+}
+// Новая функция для встраивания цветов в данные
+function addColorsToData(dataArray, colors) {
+    if (!colors || colors.length === 0) return dataArray;
+    
+    const newDataArray = JSON.parse(JSON.stringify(dataArray));
+    
+    // Добавляем колонку стилей в заголовки
+    if (newDataArray[0].length === 2) {
+        newDataArray[0].push({role: 'style'});
+    }
+    
+    // Добавляем цвета к каждой строке данных
+    for (let i = 1; i < newDataArray.length; i++) {
+        const colorIndex = i - 1;
+        const color = colors[colorIndex] || brightColors[colorIndex % brightColors.length];
+        
+        if (newDataArray[i].length === 2) {
+            newDataArray[i].push(color);
+        } else if (newDataArray[i].length === 3) {
+            newDataArray[i][2] = color;
+        }
+    }
+    
+    return newDataArray;
+}
+
+// Новая функция для применения цветов к опциям
+function applyColorsToOptions(options, chartData) {
+    if (!chartData.colorSettings || !chartData.colorSettings.colors) {
+        return;
+    }
+    
+    const colors = chartData.colorSettings.colors;
+    
+    // Для многосерийных диаграмм и круговых
+    if (chartData.type === 'multi-column' || chartData.type === 'line' || chartData.type === 'pie') {
+        options.colors = colors;
+    }
+    // Для одиночных столбчатых/горизонтальных в режиме единого цвета
+    else if ((chartData.type === 'column' || chartData.type === 'bar') && 
+             chartData.colorSettings.mode === 'single') {
+        options.colors = colors;
+    }
+    // Для индивидуальных цветов - цвета уже встроены в данные
+}
+        // Создание интерактивной легенды для ВСЕХ типов диаграмм
+        function createInteractiveLegend(chartId, chartData) {
+    const container = document.getElementById(`container-${chartId}`);
+    const chartContent = container.querySelector('.chart-content');
+    
+    // Удаляем существующую легенду
+    const existingLegend = chartContent.querySelector('.interactive-legend');
+    if (existingLegend) {
+        existingLegend.remove();
+    }
+    
+    const legend = document.createElement('div');
+    legend.className = 'interactive-legend';
+    
+    const legendItems = document.createElement('div');
+    legendItems.className = 'legend-items';
+    
+    // Получаем цвета с правильной обработкой
+    const colors = getColorsForChart(chartData);
+    
+    // Определяем, что показывать в легенде в зависимости от типа диаграммы
+    if (chartData.type === 'multi-column' || chartData.type === 'line') {
+        // Для многосерийных диаграмм - показываем серии
+        legend.innerHTML = '<div class="legend-title">🎛️ Интерактивная легенда (клик для скрытия/показа серий)</div>';
+        
+        const headers = chartData.dataArray[0].slice(1); // Пропускаем первый столбец (категории)
+        
+        headers.forEach(function(header, index) {
+            const legendItem = document.createElement('div');
+            legendItem.className = 'legend-item active';
+            legendItem.dataset.itemIndex = index + 1; // +1 потому что первый столбец - это категории
+            legendItem.dataset.itemType = 'series';
+            
+            const colorBox = document.createElement('div');
+            colorBox.className = 'legend-color-box';
+            colorBox.style.backgroundColor = colors[index] || brightColors[index % brightColors.length];
+            
+            const label = document.createElement('span');
+            label.className = 'legend-label';
+            label.textContent = header;
+            
+            legendItem.appendChild(colorBox);
+            legendItem.appendChild(label);
+            
+            legendItem.addEventListener('click', function() {
+                toggleLegendItem(chartId, parseInt(this.dataset.itemIndex), this.dataset.itemType);
+            });
+            
+            legendItems.appendChild(legendItem);
+        });
+    } else {
+        // Для простых диаграмм (column, bar, pie) - показываем элементы данных
+        legend.innerHTML = '<div class="legend-title">🎛️ Интерактивная легенда (клик для скрытия/показа элементов)</div>';
+        
+        // Начинаем с индекса 1, пропуская заголовки
+        for (let i = 1; i < chartData.dataArray.length; i++) {
+            const row = chartData.dataArray[i];
+            const legendItem = document.createElement('div');
+            legendItem.className = 'legend-item active';
+            legendItem.dataset.itemIndex = i; // Индекс строки данных
+            legendItem.dataset.itemType = 'data';
+            
+            const colorBox = document.createElement('div');
+            colorBox.className = 'legend-color-box';
+            
+            // Правильно определяем цвет элемента
+            const colorIndex = i - 1; // Индекс в массиве цветов
+            colorBox.style.backgroundColor = colors[colorIndex] || brightColors[colorIndex % brightColors.length];
+            
+            const label = document.createElement('span');
+            label.className = 'legend-label';
+            label.textContent = row[0]; // Название элемента
+            
+            legendItem.appendChild(colorBox);
+            legendItem.appendChild(label);
+            
+            legendItem.addEventListener('click', function() {
+                toggleLegendItem(chartId, parseInt(this.dataset.itemIndex), this.dataset.itemType);
+            });
+            
+            legendItems.appendChild(legendItem);
+        }
+    }
+    
+    const legendReset = document.createElement('div');
+    legendReset.className = 'legend-reset';
+    legendReset.innerHTML = `<button class="legend-reset-btn" onclick="resetLegendVisibility('${chartId}')">🔄 Показать все</button>`;
+    
+    legend.appendChild(legendItems);
+    legend.appendChild(legendReset);
+    
+    // Вставляем легенду перед диаграммой
+    chartContent.insertBefore(legend, chartContent.firstChild);
+}
+// Новая вспомогательная функция для получения цветов
+function getColorsForChart(chartData) {
+    if (!chartData.colorSettings || !chartData.colorSettings.colors) {
+        return brightColors;
+    }
+    
+    return chartData.colorSettings.colors;
+}
+        // Универсальная функция переключения видимости элементов легенды
+        function toggleLegendItem(chartId, itemIndex, itemType) {
+            const container = document.getElementById(`container-${chartId}`);
+            const legendItem = container.querySelector(`[data-item-index="${itemIndex}"][data-item-type="${itemType}"]`);
+            const resetBtn = container.querySelector('.legend-reset-btn');
+            
+            // Переключаем состояние видимости
+            const currentState = legendVisibilityStates[chartId][itemIndex];
+            legendVisibilityStates[chartId][itemIndex] = !currentState;
+            
+            // Обновляем визуальное состояние элемента легенды
+            if (legendVisibilityStates[chartId][itemIndex]) {
+                legendItem.classList.remove('faded');
+                legendItem.classList.add('active');
+            } else {
+                legendItem.classList.remove('active');
+                legendItem.classList.add('faded');
+            }
+            
+            // Перерисовываем диаграмму с учетом текущих состояний видимости
+            redrawChartWithVisibilityStates(chartId);
+            
+            // Показываем кнопку сброса если есть скрытые элементы
+            let hasHiddenItems = false;
+            for (const index in legendVisibilityStates[chartId]) {
+                if (!legendVisibilityStates[chartId][index]) {
+                    hasHiddenItems = true;
+                    break;
+                }
+            }
+            
+            if (hasHiddenItems) {
+                resetBtn.classList.add('show');
+            } else {
+                resetBtn.classList.remove('show');
+            }
+        }
+
+        // Сброс видимости всех элементов легенды
+        function resetLegendVisibility(chartId) {
+            const container = document.getElementById(`container-${chartId}`);
+            const legendItems = container.querySelectorAll('.legend-item');
+            const resetBtn = container.querySelector('.legend-reset-btn');
+            
+            // Сбрасываем все состояния на видимые
+            for (const index in legendVisibilityStates[chartId]) {
+                legendVisibilityStates[chartId][index] = true;
+            }
+            
+            // Обновляем визуальное состояние всех элементов легенды
+            legendItems.forEach(function(item) {
+                item.classList.remove('faded');
+                item.classList.add('active');
+            });
+            
+            resetBtn.classList.remove('show');
+            
+            // Перерисовываем с оригинальными данными
+            redrawChartWithVisibilityStates(chartId);
+        }
+
+        // Перерисовка диаграммы с учетом состояний видимости
+        function redrawChartWithVisibilityStates(chartId) {
+    const chartData = projectData.chart_data.charts[chartId];
+    const originalData = originalDataArrays[chartId];
+    const visibilityStates = legendVisibilityStates[chartId];
+    
+    let newDataArray, newColors;
+    
+    if (chartData.type === 'multi-column' || chartData.type === 'line') {
+        // Для многосерийных диаграмм фильтруем колонки (серии)
+        newDataArray = [];
+        newColors = [];
+        
+        const originalColors = getColorsForChart(chartData);
+        
+        // Создаем заголовки - первый элемент плюс видимые серии
+        const newHeaders = [originalData[0][0]]; // Первый элемент - категории
+        for (let i = 1; i < originalData[0].length; i++) {
+            if (visibilityStates[i]) {
+                newHeaders.push(originalData[0][i]);
+                newColors.push(originalColors[i-1] || brightColors[(i-1) % brightColors.length]);
+            }
+        }
+        newDataArray.push(newHeaders);
+        
+        // Создаем строки данных
+        for (let i = 1; i < originalData.length; i++) {
+            const newRow = [originalData[i][0]]; // Первый элемент - название категории
+            for (let j = 1; j < originalData[i].length; j++) {
+                if (visibilityStates[j]) {
+                    newRow.push(originalData[i][j]);
+                }
+            }
+            newDataArray.push(newRow);
+        }
+    } else {
+        // Для простых диаграмм фильтруем строки (элементы данных)
+        newDataArray = [originalData[0]]; // Копируем заголовки
+        newColors = [];
+        
+        const originalColors = getColorsForChart(chartData);
+        
+        for (let i = 1; i < originalData.length; i++) {
+            if (visibilityStates[i]) {
+                newDataArray.push(originalData[i]);
+                const colorIndex = i - 1;
+                newColors.push(originalColors[colorIndex] || brightColors[colorIndex % brightColors.length]);
+            }
+        }
+    }
+    
+    // Перерисовываем диаграмму
+    redrawChartWithData(chartId, newDataArray, newColors);
+}
+
+        // Перерисовка диаграммы с новыми данными  
+        function redrawChartWithData(chartId, dataArray, colors) {
+    const chartData = projectData.chart_data.charts[chartId];
+    const container = document.getElementById(`chart-${chartId}`);
+    
+    // Подготавливаем данные с цветами для индивидуальных режимов
+    let processedDataArray = dataArray;
+    if ((chartData.type === 'column' || chartData.type === 'bar') && 
+        chartData.colorSettings && chartData.colorSettings.mode === 'individual') {
+        processedDataArray = addColorsToData(dataArray, colors);
+    }
+    
+    const data = google.visualization.arrayToDataTable(processedDataArray);
+    
+    const options = {
+        title: chartData.title,
+        titleTextStyle: { fontSize: 18, bold: true, color: '#333' },
+        animation: { duration: 500, easing: 'out' },
+        backgroundColor: 'white',
+        width: '100%',
+        height: 500,
+        chartArea: { left: 80, top: 60, width: '80%', height: '75%' }
+    };
+    
+    // Правильно применяем цвета в зависимости от типа диаграммы
+    if (chartData.type === 'multi-column' || chartData.type === 'line' || chartData.type === 'pie') {
+        options.colors = colors;
+    }
+    else if ((chartData.type === 'column' || chartData.type === 'bar') && 
+             chartData.colorSettings && chartData.colorSettings.mode === 'single') {
+        options.colors = colors;
+    }
+    // Для индивидуальных цветов - цвета уже встроены в данные
+    
+    // Применяем специфичные настройки
+    switch(chartData.type) {
+        case 'column':
+        case 'multi-column':
+            options.hAxis = { 
+                title: chartData.hAxisTitle || 'Категории',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            options.vAxis = { 
+                title: chartData.vAxisTitle || 'Значения',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            break;
+        case 'bar':
+            options.hAxis = { 
+                title: chartData.vAxisTitle || 'Значения',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            options.vAxis = { 
+                title: chartData.hAxisTitle || 'Категории',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            break;
+        case 'pie':
+            options.pieHole = 0.4;
+            options.pieSliceText = 'percentage';
+            break;
+        case 'line':
+            options.hAxis = { 
+                title: chartData.hAxisTitle || 'Период',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            options.vAxis = { 
+                title: chartData.vAxisTitle || 'Значения',
+                titleTextStyle: { fontSize: 14, bold: true } 
+            };
+            if (chartData.lineOptions) {
+                options.pointSize = chartData.lineOptions.pointSize || 5;
+                options.lineWidth = chartData.lineOptions.lineWidth || 3;
+                options.curveType = chartData.lineOptions.curveType || 'function';
+            }
+            break;
+    }
+    
+    const chart = chartInstances[`chart-${chartId}`];
+    chart.draw(data, options);
+}
+
+        // Показ ошибки
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error-message').textContent = message;
+            document.getElementById('error').style.display = 'block';
+        }
+
+        // Переход к редактированию
+        function editProject() {
+            if (projectData && projectData.canEdit) {
+                window.location.href = '/constructor';
+                // Здесь можно добавить логику загрузки проекта в конструктор
+            }
+        }
+
+        // Обработка изменения размера окна
+        window.addEventListener('resize', function() {
+            Object.keys(chartInstances).forEach(function(containerId) {
+                const chart = chartInstances[containerId];
+                if (chart && chart.draw) {
+                    // Перерисовываем диаграмму с задержкой
+                    setTimeout(() => {
+                        const chartId = containerId.replace('chart-', '');
+                        if (legendVisibilityStates[chartId]) {
+                            redrawChartWithVisibilityStates(chartId);
+                        }
+                    }, 300);
+                }
+            });
+        });
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            if (isGoogleChartsLoaded) {
+                loadProject();
+            }
+        });
+    </script>
+</body>
+</html>

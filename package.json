@@ -1,0 +1,29 @@
+{
+  "name": "charts-constructor",
+  "version": "8.3.0",
+  "description": "Конструктор диаграмм с авторизацией и сохранением порядка",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "express": "^4.21.2",
+    "express-session": "^1.18.2",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  },
+  "keywords": [
+    "charts",
+    "diagrams",
+    "visualization",
+    "express",
+    "sqlite",
+    "drag-drop"
+  ],
+  "author": "Chart Constructor Team",
+  "license": "MIT"
+}

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль пользователя</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            border: 2px solid #dee2e6;
+        }
+
+        .user-avatar {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user-info h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #343a40;
+        }
+
+        .user-role {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .role-admin {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+        }
+
+        .role-user {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+
+        .user-meta {
+            color: #6c757d;
+            font-size: 1rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .projects-section {
+            margin-top: 30px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #343a40;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .project-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .project-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .project-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #343a40;
+        }
+
+        .project-description {
+            color: #6c757d;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .project-meta {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        .project-meta div {
+            margin-bottom: 5px;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .project-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-public {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .status-private {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-view {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #ffc107 0%, #e0a806 100%);
+            color: #212529;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: #6c757d;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .error {
+            text-align: center;
+            padding: 50px;
+            color: #dc3545;
+            background: #f8d7da;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="user-header" class="header" style="display: none;">
+            <div class="user-avatar" id="user-avatar">?</div>
+            <div class="user-info">
+                <h1 id="username">Загрузка...</h1>
+                <div id="user-role" class="user-role">Пользователь</div>
+                <div class="user-meta" id="user-meta">
+                    Информация загружается...
+                </div>
+            </div>
+        </div>
+        
+        <div class="nav-buttons">
+            <a href="/gallery" class="btn btn-secondary">← К галерее</a>
+            <a href="/constructor" class="btn btn-primary">🧩 Конструктор</a>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <div>Загрузка профиля...</div>
+        </div>
+
+        <div id="error" class="error" style="display: none;">
+            <h3>❌ Ошибка загрузки</h3>
+            <p id="error-message">Профиль не найден</p>
+        </div>
+
+        <div class="projects-section">
+            <h2 class="section-title" id="projects-title">Проекты пользователя</h2>
+            
+            <div id="projects-container" class="projects-grid">
+                <!-- Проекты загружаются здесь -->
+            </div>
+
+            <div id="empty-projects" class="empty-state" style="display: none;">
+                <h3>📊 Пока нет проектов</h3>
+                <p>У этого пользователя пока нет проектов для отображения</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let userData = null;
+
+        // Получение ID пользователя из URL
+        function getUserId() {
+            const pathParts = window.location.pathname.split('/');
+            return pathParts[pathParts.length - 1];
+        }
+
+        // Загрузка профиля пользователя
+        async function loadUserProfile() {
+            const userId = getUserId();
+            
+            if (!userId || userId === 'users') {
+                showError('Некорректный ID пользователя');
+                return;
+            }
+
+            try {
+                console.log('👤 Загружаем профиль пользователя:', userId);
+                
+                const response = await fetch(`/api/users/${userId}/projects`);
+                
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        throw new Error('Пользователь не найден');
+                    }
+                    throw new Error(`Ошибка сервера: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log('📊 Данные профиля:', data);
+                
+                userData = data;
+                
+                // Обновляем информацию о пользователе
+                updateUserInfo(data.userInfo, data.canViewAll);
+                
+                // Загружаем проекты
+                loadProjects(data.projects, data.canViewAll);
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('user-header').style.display = 'flex';
+                
+            } catch (error) {
+                console.error('❌ Ошибка загрузки профиля:', error);
+                showError(error.message);
+            }
+        }
+
+        // Обновление информации о пользователе
+        function updateUserInfo(userInfo, canViewAll) {
+            const userInitial = userInfo.username.charAt(0).toUpperCase();
+            document.getElementById('user-avatar').textContent = userInitial;
+            document.getElementById('username').textContent = userInfo.username;
+            
+            const roleElement = document.getElementById('user-role');
+            if (userInfo.role === 'admin') {
+                roleElement.textContent = '👑 Администратор';
+                roleElement.className = 'user-role role-admin';
+            } else {
+                roleElement.textContent = '👤 Пользователь';
+                roleElement.className = 'user-role role-user';
+            }
+            
+            const metaText = canViewAll 
+                ? 'Показаны все проекты (у вас есть права на просмотр)'
+                : 'Показаны только публичные проекты';
+            document.getElementById('user-meta').textContent = metaText;
+            
+            document.title = `${userInfo.username} - Профиль пользователя`;
+            
+            const projectsTitle = document.getElementById('projects-title');
+            projectsTitle.textContent = `Проекты пользователя ${userInfo.username}`;
+        }
+
+        // Загрузка проектов
+        function loadProjects(projects, canViewAll) {
+            const container = document.getElementById('projects-container');
+            
+            if (projects.length === 0) {
+                document.getElementById('empty-projects').style.display = 'block';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            projects.forEach(project => {
+                const projectCard = document.createElement('div');
+                projectCard.className = 'project-card';
+                
+                const createdDate = new Date(project.created_at).toLocaleDateString('ru-RU');
+                const updatedDate = new Date(project.updated_at).toLocaleDateString('ru-RU');
+                
+                // Подсчитываем количество диаграмм
+                let chartsCount = 0;
+                if (project.chart_data && project.chart_data.charts) {
+                    chartsCount = Object.keys(project.chart_data.charts).length;
+                }
+                
+                const statusClass = project.is_public ? 'status-public' : 'status-private';
+                const statusText = project.is_public ? '🌐 Публичный' : '🔒 Приватный';
+                
+                const editButton = project.can_edit 
+                    ? `<a href="/constructor?load=${project.id}" class="btn btn-edit">✏️ Редактировать</a>`
+                    : '';
+                
+                projectCard.innerHTML = `
+                    <div class="project-title">${project.title}</div>
+                    <div class="project-description">
+                        ${project.description || 'Без описания'}
+                    </div>
+                    <div class="project-meta">
+                        <div><span class="meta-label">📊 Диаграмм:</span>${chartsCount}</div>
+                        <div><span class="meta-label">📅 Создан:</span>${createdDate}</div>
+                        <div><span class="meta-label">🔄 Обновлен:</span>${updatedDate}</div>
+                        <div><span class="meta-label">Статус:</span><span class="project-status ${statusClass}">${statusText}</span></div>
+                    </div>
+                    <div class="project-actions">
+                        <a href="/view/${project.id}" class="btn btn-view" target="_blank">👁️ Просмотреть</a>
+                        ${editButton}
+                    </div>
+                `;
+                
+                container.appendChild(projectCard);
+            });
+        }
+
+        // Показ ошибки
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error-message').textContent = message;
+            document.getElementById('error').style.display = 'block';
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserProfile();
+        });
+    </script>
+</body>
+</html>
